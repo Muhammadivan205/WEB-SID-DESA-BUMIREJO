@@ -1,0 +1,659 @@
+{
+    "aparatur": [
+        {
+            "id": 1,
+            "nama": "MUHAMMAD NUR",
+            "jabatan": "Kepala Desa",
+            "nip_niap": "3308091008740003",
+            "pangkat": "Penata Tk. I \/ IV b",
+            "status": "Aktif",
+            "periode": "2019 – 2026",
+            "foto": "https:\/\/desabumirejo.magelangkab.go.id\/desa-lokasi\/upload\/user_pict\/kecil_WSCbM3_WhatsApp+Image+2022-11-03+at+11.27.32.jpeg",
+            "tupoksi": "Memimpin penyelenggaraan pemerintahan desa, membina ketentraman dan ketertiban, serta mewakili desa di dalam dan di luar pengadilan."
+        },
+        {
+            "id": 2,
+            "nama": "MUHAMMAD CHOIRUL FADNI",
+            "jabatan": "Sekretaris Desa",
+            "nip_niap": "3308092010940004",
+            "pangkat": "Penata Muda \/ III a",
+            "status": "Aktif",
+            "periode": "2020 – Sekarang",
+            "foto": "https:\/\/desabumirejo.magelangkab.go.id\/desa-lokasi\/upload\/user_pict\/kecil_F1lbRs_WhatsApp+Image+2022-11-03+at+11.27.34.jpeg",
+            "tupoksi": "Mengkoordinasikan tugas teknis kewilayahan dan administrasi umum perumusan kebijakan desa serta penyusunan APBDes."
+        },
+        {
+            "id": 3,
+            "nama": "SUMAEDI",
+            "jabatan": "KAUR UMUM DAN PERENCANAAN",
+            "nip_niap": "3308092611730001",
+            "pangkat": "Pengatur Tk. I \/ II d",
+            "status": "Aktif",
+            "periode": "2010 – Sekarang",
+            "foto": "https:\/\/desabumirejo.magelangkab.go.id\/desa-lokasi\/upload\/user_pict\/kecil_0TdY32_PAK+SUMEH.jpeg",
+            "tupoksi": "Kaur Umum dan Perencanaan bertugas membantu Sekretaris Desa dalam pengelolaan administrasi umum, tata persuratan, inventarisasi aset desa, penyediaan sarana kantor, serta perumusan dokumen perencanaan pembangunan desa (RPJMDes, RKPDes, dan APBDes)."
+        },
+        {
+            "id": 4,
+            "nama": "ROMZAH KHANANI",
+            "jabatan": "Kasi Pemerintahan",
+            "nip_niap": "3308092008740005",
+            "pangkat": "Pengatur \/ II c",
+            "status": "Aktif",
+            "periode": "2010 – Sekarang",
+            "foto": "https:\/\/desabumirejo.magelangkab.go.id\/desa-lokasi\/upload\/user_pict\/kecil_62IX3C_PAK+ROMZAH.jpeg",
+            "tupoksi": "Kasi Pemerintahan bertugas membantu Kepala Desa sebagai pelaksana operasional di bidang administrasi kependudukan, tata kelola pertanahan, ketenteraman dan ketertiban umum (Trantibum), pembinaan kelembagaan RT\/RW, serta penegakan regulasi peraturan desa."
+        },
+        {
+            "id": 5,
+            "nama": "SRI SANTA MAEMANAH",
+            "jabatan": "Kasi Kesejahteraan",
+            "nip_niap": "3308095510680004",
+            "pangkat": "Pengatur Muda Tk. I \/ II b",
+            "status": "Aktif",
+            "periode": "2010 – Sekarang",
+            "foto": "https:\/\/desabumirejo.magelangkab.go.id\/desa-lokasi\/upload\/user_pict\/kecil_WB1X8o_BU+SANTA.jpeg",
+            "tupoksi": "Kasi Kesejahteraan bertugas membantu Kepala Desa dalam melaksanakan pembangunan fisik desa, pengelolaan program jaminan sosial, pemberdayaan masyarakat, serta pembinaan bidang keagamaan, kesehatan, dan pendidikan."
+        },
+        {
+            "id": 6,
+            "nama": "MARFUNGATUN",
+            "jabatan": "KASI PELAYANAN",
+            "nip_niap": "3308094203890001",
+            "pangkat": "Pengatur \/ II c",
+            "status": "Aktif",
+            "periode": "2021 – Sekarang",
+            "foto": "",
+            "tupoksi": "Kasi Pelayanan bertugas membantu Kepala Desa sebagai pelaksana teknis dalam penyuluhan masyarakat, pembinaan keolahragaan, kepemudaan, seni budaya, serta fasilitasi pengurusan administrasi surat-menyurat layanan warga."
+        },
+        {
+            "id": 7,
+            "nama": "PRIHATININGRUM IKHA ANGGRAENI PRANYOTO",
+            "jabatan": "KAUR KEUANGAN",
+            "nip_niap": "3308096701950002",
+            "pangkat": "Pengatur \/ II c",
+            "status": "Aktif",
+            "periode": "2021– Sekarang",
+            "foto": "https:\/\/desabumirejo.magelangkab.go.id\/desa-lokasi\/upload\/user_pict\/kecil_8ueaMc_BU+ARUM.jpeg",
+            "tupoksi": "Kaur Keuangan bertugas membantu Sekretaris Desa dalam pengelolaan tata usaha keuangan desa, mulai dari penerimaan, penyimpanan, penyetoran, hingga pencatatan transaksi pengeluaran anggaran dan penyusunan laporan pertanggungjawaban APBDes."
+        },
+        {
+            "id": 8,
+            "nama": "MASBICHAN",
+            "jabatan": "KAWIL DUSUN DROJOGAN",
+            "nip_niap": "3308092803640001",
+            "pangkat": "-",
+            "status": "Aktif",
+            "periode": "",
+            "foto": "https:\/\/desabumirejo.magelangkab.go.id\/desa-lokasi\/upload\/user_pict\/kecil_KFvOeG_PAK+BIHAN.jpeg",
+            "tupoksi": "Kawil Dusun bertugas membantu Kepala Desa sebagai pelaksana kewilayahan dalam penyelenggaraan pemerintahan, pembinaan ketenteraman warga, pelaksanaan pembangunan fisik, serta pemberdayaan masyarakat di tingkat dusun."
+        },
+        {
+            "id": 9,
+            "nama": "SAFAUN ROMADHON",
+            "jabatan": "KAWIL DUSUN TIBAN",
+            "nip_niap": "3308091105900002",
+            "pangkat": "-",
+            "status": "Aktif",
+            "periode": "2021 – Sekarang",
+            "foto": "https:\/\/desabumirejo.magelangkab.go.id\/desa-lokasi\/upload\/user_pict\/kecil_6UgZab_PAK+SAFA.jpeg",
+            "tupoksi": "Kawil Dusun bertugas membantu Kepala Desa sebagai pelaksana kewilayahan dalam penyelenggaraan pemerintahan, pembinaan ketenteraman warga, pelaksanaan pembangunan fisik, serta pemberdayaan masyarakat di tingkat dusun."
+        },
+        {
+            "id": 10,
+            "nama": "FATKHUROKHMAN",
+            "jabatan": "KAWIL DUSUN GIYASAN - KAWUNGON",
+            "nip_niap": "3308090301700002",
+            "pangkat": "-",
+            "status": "Aktif",
+            "periode": "2003-2030",
+            "foto": "https:\/\/desabumirejo.magelangkab.go.id\/desa-lokasi\/upload\/user_pict\/kecil_gVueBo_PAK+FAT.jpeg",
+            "tupoksi": "Kawil Dusun bertugas membantu Kepala Desa sebagai pelaksana kewilayahan dalam penyelenggaraan pemerintahan, pembinaan ketenteraman warga, pelaksanaan pembangunan fisik, serta pemberdayaan masyarakat di tingkat dusun."
+        },
+        {
+            "id": 11,
+            "nama": "AFRIZA ANGGIT FIRMANSYAH",
+            "jabatan": "KAWIL DUSUN PEDAK",
+            "nip_niap": "3308092210960002",
+            "pangkat": "-",
+            "status": "Aktif",
+            "periode": "2021 – Sekarang",
+            "foto": "",
+            "tupoksi": "Kawil Dusun bertugas membantu Kepala Desa sebagai pelaksana kewilayahan dalam penyelenggaraan pemerintahan, pembinaan ketenteraman warga, pelaksanaan pembangunan fisik, serta pemberdayaan masyarakat di tingkat dusun."
+        },
+        {
+            "id": 12,
+            "nama": "SITI WAHYUNI WULANDARI",
+            "jabatan": "KAWIL DUSUN PUCANGAN - PERUMAHAN",
+            "nip_niap": "3308095306810005",
+            "pangkat": "-",
+            "status": "Aktif",
+            "periode": "2021 – Sekarang",
+            "foto": "",
+            "tupoksi": "Kawil Dusun bertugas membantu Kepala Desa sebagai pelaksana kewilayahan dalam penyelenggaraan pemerintahan, pembinaan ketenteraman warga, pelaksanaan pembangunan fisik, serta pemberdayaan masyarakat di tingkat dusun."
+        },
+        {
+            "id": 13,
+            "nama": "SARLAN",
+            "jabatan": "KAWIL DUSUN TRIKAYAN",
+            "nip_niap": "3308093112600067",
+            "pangkat": "-",
+            "status": "Aktif",
+            "periode": "2003-sekarang",
+            "foto": "https:\/\/desabumirejo.magelangkab.go.id\/desa-lokasi\/upload\/user_pict\/kecil_X5864g_PAK+LAN.jpeg",
+            "tupoksi": "Kawil Dusun bertugas membantu Kepala Desa sebagai pelaksana kewilayahan dalam penyelenggaraan pemerintahan, pembinaan ketenteraman warga, pelaksanaan pembangunan fisik, serta pemberdayaan masyarakat di tingkat dusun."
+        },
+        {
+            "id": 14,
+            "nama": "AINAA NINDI RIZQYANA",
+            "jabatan": "STAFF DESA",
+            "nip_niap": "1571026506000041",
+            "pangkat": "-",
+            "status": "Aktif",
+            "periode": "",
+            "foto": "",
+            "tupoksi": "Staf Desa bertugas membantu Kepala Urusan (Kaur) maupun Kepala Seksi (Kasi) dalam pelaksanaan teknis operasional harian, pengetikan dan pencatatan dokumen dinas, pengelolaan data digital desa, serta kelancaran pelayanan masyarakat di balai desa."
+        }
+    ],
+    "tentang": {
+        "visi": "Terwujudnya Desa Bumirejo yang Religius, Mandiri, Berdaya Agraris, Transparan, dan Sejahtera Berkelanjutan Menuju Era Digital.",
+        "misi": [
+            "Mewujudkan tata kelola kepemerintahan desa yang bersih, transparan, akuntabel, dan bebas dari pungutan liar.",
+            "Meningkatkan kualitas pelayanan administrasi kependudukan yang cepat, mudah, dan ramah berbasis digital.",
+            "Mengoptimalkan sektor pertanian organik, peternakan, dan irigasi desa sebagai pilar kedaulatan pangan lokal.",
+            "Mendorong pertumbuhan UMKM olahan pangan dan kerajinan warga melalui fasilitasi permodalan dan kemitraan BUMDes.",
+            "Meningkatkan derajat kesehatan masyarakat melalui pemenuhan gizi balita, posyandu terpadu, dan sanitasi ramah lingkungan.",
+            "Memelihara kelestarian nilai-nilai luhur kearifan lokal, gotong royong, dan kerukunan antarumat beragama."
+        ],
+        "sejarah": "Desa Bumirejo secara historis berakar dari kata \"Bumi\" yang berarti tanah tumpah darah dan \"Rejo\" yang dalam bahasa Jawa bermakna kemakmuran, ketentraman, dan keramaian yang berkah. Terletak strategis di jalur persimpangan antara Kota Mungkid dan Purworejo, kawasan ini sejak era kolonial dan awal kemerdekaan dikenal sebagai lumbung pangan dan sentra pertanian padi serta perkebunan rakyat di lembah Panca Arga Kabupaten Magelang.",
+        "geografis": "Desa Bumirejo merupakan salah satu dari 16 desa\/kelurahan di Kecamatan Mungkid, Kabupaten Magelang, Jawa Tengah. Memiliki luas wilayah sekitar 248,50 hektar dengan topografi dataran bergelombang ringan di ketinggian 280-350 meter di atas permukaan laut (mdpl), beriklim tropis dengan curah hujan rata-rata 2.400 mm\/tahun.",
+        "luas_wilayah": "248,50 Hektar",
+        "batas_utara": "Desa Progowati dan Sungai Progo",
+        "batas_selatan": "Desa Pabelan, Kec. Mungkid",
+        "batas_timur": "Kelurahan Mendut, Kec. Mungkid",
+        "batas_barat": "Kecamatan Borobudur (Kabupaten Magelang)"
+    },
+    "lembaga": [
+        {
+            "id": 1,
+            "nama": "Badan Permusyawaratan Desa (BPD)",
+            "singkatan": "BPD",
+            "ketua": "Drs. H. Mulyadi",
+            "anggota_count": 7,
+            "deskripsi": "Lembaga permusyawaratan perwakilan warga desa yang berfungsi mengawasi kinerja Kepala Desa, menampung aspirasi masyarakat, dan menyusun Peraturan Desa bersama Pemdes.",
+            "tupoksi": "Membahas dan menyepakati Rancangan Peraturan Desa, menampung dan menyalurkan aspirasi masyarakat Bumirejo, melakukan pengawasan kinerja Kepala Desa."
+        },
+        {
+            "id": 2,
+            "nama": "Lembaga Pemberdayaan Masyarakat Desa",
+            "singkatan": "LPMD",
+            "ketua": "Ir. Sukirman",
+            "anggota_count": 9,
+            "deskripsi": "Mitra strategis pemerintah desa dalam menggerakkan prakarsa, partisipasi, dan swadaya gotong royong warga dalam setiap derap pembangunan fisik dan pemberdayaan.",
+            "tupoksi": "Penyusunan rencana pembangunan yang partisipatif, penggerak swadaya gotong royong masyarakat, dan pemantau pelaksanaan pembangunan di tiap dusun."
+        },
+        {
+            "id": 3,
+            "nama": "Tim Penggerak Pemberdayaan Kesejahteraan Keluarga",
+            "singkatan": "TP-PKK",
+            "ketua": "Ny. Hj. Sri Wahyuni Suranto",
+            "anggota_count": 24,
+            "deskripsi": "Gerakan nasional yang tumbuh dari bawah, dikelola oleh perempuan untuk membangun keluarga mandiri, sehat, sejahtera lahir dan batin di seluruh dasawisma dusun.",
+            "tupoksi": "Menjalankan 10 Program Pokok PKK, pembinaan posyandu balita dan lansia, pencegahan stunting, pelatihan keterampilan boga dan ekonomi kreatif ibu-ibu."
+        },
+        {
+            "id": 4,
+            "nama": "Karang Taruna Tunas Harapan",
+            "singkatan": "Karang Taruna",
+            "ketua": "Rizky Kurniawan, S.Pd.",
+            "anggota_count": 32,
+            "deskripsi": "Wadah pembinaan dan pengembangan generasi muda desa Bumirejo di bidang kepemudaan, olahraga, seni budaya tradisional, dan wirausaha digital.",
+            "tupoksi": "Penyelenggaraan event turnamen olahraga desa, pelatihan kewirausahaan pemuda, pengelolaan peringatan HUT RI, dan relawan siaga bencana desa."
+        },
+        {
+            "id": 5,
+            "nama": "Satuan Perlindungan Masyarakat (Satlinmas)",
+            "singkatan": "Satlinmas",
+            "ketua": "Kuswanto (Danton)",
+            "anggota_count": 18,
+            "deskripsi": "Unsur warga terlatih yang disiapkan untuk membantu penanggulangan ketentraman dan ketertiban umum, pengamanan pos ronda, serta tanggap darurat bencana.",
+            "tupoksi": "Pengamanan giat kemasyarakatan, ronda malam pos kamling lingkungan, pengamanan TPS pemilu\/pilkades, dan respon cepat tanggap darurat bencana Merapi."
+        }
+    ],
+    "dusun": [
+        {
+            "id": 1,
+            "nama": "DROJOGAN",
+            "kadus": "MASBICHAN",
+            "rw": 3,
+            "rt": 9,
+            "kk": 126,
+            "jiwa": 191,
+            "potensi": "Sentra perniagaan desa, warung makan lokal, kerajinan sangkar burung, dan dekat dengan akses Balai Desa."
+        },
+        {
+            "id": 2,
+            "nama": "DUKUH",
+            "kadus": "-",
+            "rw": 3,
+            "rt": 9,
+            "kk": 138,
+            "jiwa": 214,
+            "potensi": "Pertanian padi semi-organik, budidaya ikan lele kolam terpal, dan kelompok dasawisma aktif."
+        },
+        {
+            "id": 3,
+            "nama": "KAWUNGON",
+            "kadus": "FATKHUROKHMAN",
+            "rw": 2,
+            "rt": 5,
+            "kk": 90,
+            "jiwa": 150,
+            "potensi": "Kawasan persawahan irigasi teknis terluas (45 ha), Gapoktan Sumber Makmur, dan lumbung beras mentik wangi."
+        },
+        {
+            "id": 4,
+            "nama": "PEDAK",
+            "kadus": "AFRIZA ANGGIT FIRMANSYAH",
+            "rw": 3,
+            "rt": 6,
+            "kk": 129,
+            "jiwa": 191,
+            "potensi": "Produksi emping melinjo rumahan, peternakan kambing peranakan etawa, dan sanggar kesenian tari jathilan."
+        },
+        {
+            "id": 5,
+            "nama": "PUCANGAN",
+            "kadus": "-",
+            "rw": 3,
+            "rt": 5,
+            "kk": 108,
+            "jiwa": 168,
+            "potensi": "Kebun bibit tanaman buah (alpukat miki & kelengkeng), perkebunan vanili mikro, dan suasana pedesaan asri."
+        },
+        {
+            "id": 6,
+            "nama": "SANGGRAHAN",
+            "kadus": "SARLAN",
+            "rw": 1,
+            "rt": 4,
+            "kk": 82,
+            "jiwa": 142,
+            "potensi": ""
+        },
+        {
+            "id": 7,
+            "nama": "GIYASAN",
+            "kadus": "FATKHUROKHMAN",
+            "rw": 2,
+            "rt": 3,
+            "kk": 43,
+            "jiwa": 63,
+            "potensi": ""
+        },
+        {
+            "id": 8,
+            "nama": "NAMPAN",
+            "kadus": "-",
+            "rw": 3,
+            "rt": 5,
+            "kk": 64,
+            "jiwa": 109,
+            "potensi": ""
+        },
+        {
+            "id": 9,
+            "nama": "PERUM BUMIREJO INDAH",
+            "kadus": "-",
+            "rw": 2,
+            "rt": 6,
+            "kk": 112,
+            "jiwa": 185,
+            "potensi": ""
+        },
+        {
+            "id": 10,
+            "nama": "TIBAN",
+            "kadus": "-",
+            "rw": 3,
+            "rt": 7,
+            "kk": 87,
+            "jiwa": 121,
+            "potensi": ""
+        },
+        {
+            "id": 11,
+            "nama": "TRIKAYAN",
+            "kadus": "-",
+            "rw": 3,
+            "rt": 6,
+            "kk": 108,
+            "jiwa": 171,
+            "potensi": ""
+        }
+    ],
+    "apbdes": {
+        "tahun": 2026,
+        "pendapatan_total": 2148500000,
+        "pendapatan_rincian": [
+            {
+                "sumber": "Dana Desa (DDS APBN)",
+                "jumlah": 928400000,
+                "persen": 43.2
+            },
+            {
+                "sumber": "Alokasi Dana Desa (ADD Kab. Magelang)",
+                "jumlah": 742100000,
+                "persen": 34.5
+            },
+            {
+                "sumber": "Bagi Hasil Pajak & Retribusi Daerah (PBH)",
+                "jumlah": 185000000,
+                "persen": 8.6
+            },
+            {
+                "sumber": "Pendapatan Asli Desa (PADes \/ Tanah Kas Desa)",
+                "jumlah": 145000000,
+                "persen": 6.7
+            },
+            {
+                "sumber": "Bantuan Keuangan Provinsi Jawa Tengah",
+                "jumlah": 148000000,
+                "persen": 6.9
+            }
+        ],
+        "belanja_total": 2125300000,
+        "belanja_rincian": [
+            {
+                "bidang": "Bidang Penyelenggaraan Pemerintahan Desa",
+                "anggaran": 645200000,
+                "realisasi": 610000000,
+                "persen": 94.5
+            },
+            {
+                "bidang": "Bidang Pelaksanaan Pembangunan Desa",
+                "anggaran": 885600000,
+                "realisasi": 780000000,
+                "persen": 88.1
+            },
+            {
+                "bidang": "Bidang Pembinaan Kemasyarakatan Desa",
+                "anggaran": 198500000,
+                "realisasi": 180300000,
+                "persen": 90.8
+            },
+            {
+                "bidang": "Bidang Pemberdayaan Masyarakat Desa",
+                "anggaran": 246000000,
+                "realisasi": 210000000,
+                "persen": 85.4
+            },
+            {
+                "bidang": "Bidang Penanggulangan Bencana & Keadaan Darurat",
+                "anggaran": 150000000,
+                "realisasi": 40000000,
+                "persen": 26.7
+            }
+        ],
+        "pembiayaan_silpa": 23200000,
+        "pembiayaan_bumdes": 25000000
+    },
+    "umkm": [
+        {
+            "id": 1,
+            "nama": "Beras Mentik Wangi Organik Paremono",
+            "dusun": "Dusun Paremono Asri",
+            "pengusaha": "Gapoktan Sumber Makmur",
+            "harga": "Rp 16.500 \/ kg",
+            "wa": "628116012012",
+            "foto": "https:\/\/images.unsplash.com\/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=600&q=80",
+            "deskripsi": "Beras lokal premium varietas mentik wangi ditanam dengan pupuk kompos organik tanpa pestisida kimia sintetis. Pulen, harum alami, dan higienis."
+        },
+        {
+            "id": 2,
+            "nama": "Emping Melinjo Super Karangrejo",
+            "dusun": "Dusun Karangrejo",
+            "pengusaha": "Ibu Martiah",
+            "harga": "Rp 85.000 \/ kg",
+            "wa": "6285743112233",
+            "foto": "https:\/\/images.unsplash.com\/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=600&q=80",
+            "deskripsi": "Emping melinjo asli pipihan tangan murni tanpa campuran terigu. Rasa gurih alami dan renyah cocok untuk camilan atau oleh-oleh khas Magelang."
+        },
+        {
+            "id": 3,
+            "nama": "Sangkar Burung Ukir Bambu Petung",
+            "dusun": "Dusun Bumirejo I",
+            "pengusaha": "Pak Slamet Riyadi",
+            "harga": "Rp 250.000 - Rp 750.000",
+            "wa": "6281392887766",
+            "foto": "https:\/\/images.unsplash.com\/photo-1548767797-d8c844163c4c?auto=format&fit=crop&w=600&q=80",
+            "deskripsi": "Kerajinan sangkar burung kicau berbahan bambu petung tua pilihan dengan sentuhan vernis halus tahan cuaca dan rayap."
+        },
+        {
+            "id": 4,
+            "nama": "Keripik Salak Nglumut Renyah",
+            "dusun": "Dusun Bumirejo II",
+            "pengusaha": "KWT Melati Indah",
+            "harga": "Rp 18.000 \/ bungkus (150g)",
+            "wa": "6282133445566",
+            "foto": "https:\/\/images.unsplash.com\/photo-1599599810769-bcde5a160d32?auto=format&fit=crop&w=600&q=80",
+            "deskripsi": "Olahan buah salak pondoh \/ salak nglumut khas Magelang digoreng dengan metode vacuum frying sehingga rasa manis alami dan kerenyahan terjaga utuh."
+        },
+        {
+            "id": 5,
+            "nama": "Bibit Buah Alpukat Miki & Kelengkeng",
+            "dusun": "Dusun Gondang Mandiri",
+            "pengusaha": "Mas Danang Nursery",
+            "harga": "Rp 35.000 - Rp 120.000 \/ pohon",
+            "wa": "6281229988112",
+            "foto": "https:\/\/images.unsplash.com\/photo-1592150621744-aca64f48394a?auto=format&fit=crop&w=600&q=80",
+            "deskripsi": "Bibit hasil okulasi sambung pucuk indukan unggul bersertifikat siap tanam di pekarangan rumah maupun kebun produktif."
+        }
+    ],
+    "berita": [
+        {
+            "id": 1,
+            "judul": "Perkuat Transparansi dan Arah Pembangunan, Pemdes Bumirejo Gelar Musdes Perubahan APBDes 2026",
+            "kategori": "Pemerintahan",
+            "tanggal": "11 November 2026",
+            "penulis": "Sekdes Bumirejo",
+            "foto": "https:\/\/images.unsplash.com\/photo-1541872703-74c5e44368f9?auto=format&fit=crop&w=1200&q=80",
+            "ringkasan": "Pemerintah Desa Bumirejo kembali menegaskan komitmennya dalam mewujudkan tata kelola keuangan desa yang akuntabel dan berpihak kepada masyarakat. Hal tersebut diwujudkan melalui agenda Musyawarah Desa (Musdes) terkait APBDes Perubahan Tahun Anggaran 2026 sekaligus Review RKPDes Tahun Anggaran 2026 yang digelar di Gedung TEA Desa Bumirejo pada Rabu (11\/11\/2026).",
+            "isi": "MAGELANG — Pemerintah Desa Bumirejo kembali menegaskan komitmennya dalam mewujudkan tata kelola keuangan desa yang akuntabel dan berpihak kepada masyarakat. Hal tersebut diwujudkan melalui agenda Musyawarah Desa (Musdes) terkait APBDes Perubahan Tahun Anggaran 2026 sekaligus Review RKPDes Tahun Anggaran 2026 yang digelar di Gedung TEA Desa Bumirejo pada Rabu (11\/11\/2026).   <br \/>\r\n<br \/>\r\nPertemuan strategis ini difungsikan sebagai forum evaluasi, penyelarasan program pembangunan fisik maupun pemberdayaan, serta penyesuaian pos belanja anggaran desa berjalan. Langkah penyesuaian APBDes dinilai krusial guna merespons dinamika kebutuhan warga agar alokasi pembiayaan tepat sasaran.   <br \/>\r\n<br \/>\r\nDalam keterangannya, pihak Pemerintah Desa Bumirejo menekankan bahwa proses perencanaan anggaran wajib mengedepankan prinsip transparansi dan partisipatif. Keterlibatan berbagai elemen kelembagaan dan perwakilan masyarakat dalam musyawarah ini menjadi kunci agar setiap rupiah yang dialokasikan benar-benar dirasakan manfaatnya secara merata di seluruh dusun.   <br \/>\r\n<br \/>\r\n<br \/>\r\n\"Melalui musyawarah ini, diharapkan tercipta perencanaan yang lebih tepat sasaran, transparan, partisipatif, dan berpihak pada kebutuhan masyarakat,\" tulis Pemdes Bumirejo melalui siaran resminya.   <br \/>\r\ni<br \/>\r\n<br \/>\r\nDengan tuntasnya Musdes Perubahan APBDes 2026 ini, Pemdes Bumirejo optimis roda pembangunan desa ke depan dapat tereksekusi secara efektif sesuai dengan aspirasi bersama warga."
+        },
+        {
+            "id": 2,
+            "judul": "KKP dan Dispeterikan Kabupaten Magelang Tinjau Progres Pembangunan Kolam Budidaya Ikan Tematik di Desa Bumirejo",
+            "kategori": "Pertanian",
+            "tanggal": "12 November 2026",
+            "penulis": "Sekdes Bumirejo",
+            "foto": "https:\/\/images.unsplash.com\/photo-1541872703-74c5e44368f9?auto=format&fit=crop&w=1200&q=80",
+            "ringkasan": "MAGELANG — Pemerintah Desa Bumirejo terus mendorong penguatan ketahanan pangan dan potensi ekonomi lokal melalui pembangunan sarana perikanan. Pada Jumat (6\/11\/2026), Desa Bumirejo menerima kunjungan tim monitoring dari Kementerian Kelautan dan Perikanan (KKP) bersama Dinas Peternakan dan Perikanan (Dispeterikan) Kabupaten Magelang guna meninjau langsung progres pembangunan Kolam Budidaya Ikan Tematik.",
+            "isi": "MAGELANG — Pemerintah Desa Bumirejo terus mendorong penguatan ketahanan pangan dan potensi ekonomi lokal melalui pembangunan sarana perikanan. Pada Jumat (6\/11\/2026), Desa Bumirejo menerima kunjungan tim monitoring dari Kementerian Kelautan dan Perikanan (KKP) bersama Dinas Peternakan dan Perikanan (Dispeterikan) Kabupaten Magelang guna meninjau langsung progres pembangunan Kolam Budidaya Ikan Tematik.   <br \/>\r\n<br \/>\r\nPeninjauan lapangan ini difokuskan pada tiga aspek utama. Pertama, memantau capaian progres fisik pembangunan kolam di lokasi. Kedua, memastikan seluruh pengerjaan telah sesuai dengan dokumen perencanaan serta spesifikasi teknis yang ditetapkan. Ketiga, mengidentifikasi potensi kendala di lapangan sekaligus memberikan arahan teknis untuk penyempurnaan konstruksi.   <br \/>\r\n<br \/>\r\nHasil dari kegiatan monitoring ini akan menjadi bahan evaluasi dan dasar tindak lanjut bagi pihak pelaksana maupun Pemerintah Desa Bumirejo. Dengan pendampingan langsung dari instansi terkait, pembangunan kolam diharapkan berjalan optimal dan memenuhi standar kualitas.   <br \/>\r\n<br \/>\r\nKe depannya, fasilitas Kolam Budidaya Ikan Tematik ini diproyeksikan mampu menjadi motor penggerak sektor perikanan desa, mendukung kemandirian pangan, serta membuka peluang peningkatan perekonomian bagi masyarakat Desa Bumirejo."
+        }
+    ],
+    "rkpdes": [
+        {
+            "id": 1,
+            "nama": "Rencana Kerja Pemerintah Desa (RKPDes) Tahun Anggaran 2026",
+            "kategori": "Dokumen Perencanaan",
+            "tahun": "2026",
+            "status": "Ditetapkan (Perdes No. 4\/2025)",
+            "file_size": "2.4 MB"
+        },
+        {
+            "id": 2,
+            "nama": "Rancangan Awal RKPDes Bumirejo Tahun Anggaran 2027",
+            "kategori": "Rancangan Kerja",
+            "tahun": "2027",
+            "status": "Hasil Musrenbangdes 2026",
+            "file_size": "1.8 MB"
+        },
+        {
+            "id": 3,
+            "nama": "Rencana Pembangunan Jangka Menengah Desa (RPJMDes) 2020 – 2028",
+            "kategori": "Dokumen Induk",
+            "tahun": "2020-2028",
+            "status": "Berlaku",
+            "file_size": "5.1 MB"
+        }
+    ],
+    "lppd": [
+        {
+            "id": 1,
+            "nama": "Laporan Penyelenggaraan Pemerintahan Desa (LPPD) Akhir Tahun Anggaran 2025",
+            "tanggal": "25 Januari 2026",
+            "penerima": "Bupati Magelang cq. Camat Mungkid",
+            "keterangan": "Laporan pertanggungjawaban realisasi kegiatan fisik dan akuntabilitas keuangan desa selama 1 tahun anggaran."
+        },
+        {
+            "id": 2,
+            "nama": "Informasi Penyelenggaraan Pemerintahan Desa (IPPD) Kepada Masyarakat 2025",
+            "tanggal": "30 Januari 2026",
+            "penerima": "Masyarakat Desa Bumirejo (Papan Pengumuman & Website)",
+            "keterangan": "Publikasi terbuka ringkasan capaian kinerja pemerintahan desa kepada seluruh warga."
+        }
+    ],
+    "pengaduan": [
+        {
+            "id": 1,
+            "nama": "Budi Santoso",
+            "telepon": "081234567890",
+            "dusun": "Dusun Bumirejo",
+            "kategori": "Infrastruktur",
+            "isi": "Mohon bantuan perbaikan lampu penerangan jalan di pertigaan RT 02 Dusun Bumirejo yang padam sejak seminggu lalu.",
+            "tanggal": "10 November 2026, 14:30 WIB",
+            "status": "Diproses",
+            "tanggapan": "Laporan telah diteruskan ke Kaur Umum. Tim teknis diagendakan melakukan penggantian bohlam LED pada hari Rabu."
+        },
+        {
+            "id": 2,
+            "nama": "Siti Aminah",
+            "telepon": "085712345678",
+            "dusun": "Dusun Drojogan",
+            "kategori": "Pelayanan",
+            "isi": "Apakah permohonan surat pengantar nikah bisa diajukan secara daring dan diambil berkas fisiknya sore hari?",
+            "tanggal": "11 November 2026, 09:15 WIB",
+            "status": "Selesai",
+            "tanggapan": "Bisa Bu Siti, silakan mengajukan melalui menu Layanan Surat atau hubungi WhatsApp Pelayanan Balai Desa."
+        }
+    ],
+    "permohonan_surat": [
+        {
+            "id": 3,
+            "tiket": "SRT-2026-0003",
+            "nomor_surat": "B\/140\/03\/12\/2026",
+            "nik": "3308091509770004",
+            "nama": "AGUS HARIYADI",
+            "jenis_kelamin": "LAKI-LAKI",
+            "ttl": "MAGELANG, 15 SEPTEMBER 1977",
+            "no_wa": "081392811510",
+            "dusun": "Dusun Pedak",
+            "alamat": "DSN PEDAK, RT 003, RW 008 BUMIREJO, KEC. MUNGKID, KAB. MAGELANG",
+            "jenis_surat": "SKTK",
+            "nama_surat": "Surat Keterangan Tanggungan Keluarga",
+            "keperluan": "Kelengkapan administrasi beasiswa pendidikan dan data tanggungan keluarga",
+            "tanggal": "21 Oktober 2026, 09:30 WIB",
+            "status": "Siap Diambil",
+            "catatan": "Surat telah dicetak dan ditandatangani Kepala Desa Bumirejo.",
+            "anggota_keluarga": [
+                {
+                    "no": 1,
+                    "nama": "AGUS HARIYADI",
+                    "hubungan": "AYAH",
+                    "ttl": "MAGELANG 15-09-1977",
+                    "pekerjaan": "WIRASWASTA",
+                    "pendidikan": "SLTA\/SEDERAJAT"
+                },
+                {
+                    "no": 2,
+                    "nama": "INDARWATI",
+                    "hubungan": "IBU",
+                    "ttl": "MAGELANG 19-11-1984",
+                    "pekerjaan": "MENGURUS RUMAH TANGGA",
+                    "pendidikan": "SLTA\/SEDERAJAT"
+                },
+                {
+                    "no": 3,
+                    "nama": "KHALISA RIZQI KHAIRUNISSA",
+                    "hubungan": "ANAK",
+                    "ttl": "MAGELANG 02-11-2006",
+                    "pekerjaan": "PELAJAR\/MAHASISWA",
+                    "pendidikan": "SLTA\/SEDERAJAT"
+                },
+                {
+                    "no": 4,
+                    "nama": "KHAIRINA LAYLA MAGHFIRATUNNISSA",
+                    "hubungan": "ANAK",
+                    "ttl": "MAGELANG 15-12-2008",
+                    "pekerjaan": "PELAJAR\/MAHASISWA",
+                    "pendidikan": "SLTA\/SEDERAJAT"
+                },
+                {
+                    "no": 5,
+                    "nama": "MUHAMMAD FADHGHAM PUTRA AL BANNA",
+                    "hubungan": "ANAK",
+                    "ttl": "MAGELANG 19-12-2012",
+                    "pekerjaan": "PELAJAR\/MAHASISWA",
+                    "pendidikan": "BELUM TAMAT SD\/SEDERAJAT"
+                },
+                {
+                    "no": 6,
+                    "nama": "UWAIS AL QORNI",
+                    "hubungan": "ANAK",
+                    "ttl": "BANTUL 15-09-2020",
+                    "pekerjaan": "BELUM SEKOLAH",
+                    "pendidikan": "BELUM BEKERJA"
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "tiket": "SRT-2026-0002",
+            "nomor_surat": "B\/140\/02\/12\/2026",
+            "nik": "3308090000000000",
+            "nama": "Muhammad Ivan Rizki Pratama",
+            "no_wa": "085179540973",
+            "dusun": "PERUM BUMIREJO INDAH",
+            "jenis_surat": "SKU",
+            "nama_surat": "Surat Keterangan Usaha (SKU)",
+            "keperluan": "PENGAJUAN PINJAMAN DI BANK BRI BLONDO",
+            "tanggal": "12 November 2026, 03:27 WIB",
+            "status": "Siap Diambil",
+            "catatan": ""
+        },
+        {
+            "id": 1,
+            "tiket": "SRT-2026-0001",
+            "nomor_surat": "B\/140\/01\/12\/2026",
+            "nik": "3308091205900001",
+            "nama": "Agus Prihatin",
+            "no_wa": "081234567891",
+            "dusun": "Dusun Bumirejo",
+            "jenis_surat": "SKU",
+            "nama_surat": "Surat Keterangan Usaha (SKU)",
+            "keperluan": "Pengajuan tambahan modal bibit cabai dan pupuk ke Bank Jateng",
+            "tanggal": "10 November 2026, 10:20 WIB",
+            "status": "Diproses",
+            "catatan": "Berkas sedang diverifikasi oleh Kasi Pelayanan."
+        }
+    ],
+    "pengaturan": {
+        "nama_desa": "Bumirejo",
+        "nama_kecamatan": "Mungkid",
+        "nama_kabupaten": "Magelang",
+        "nama_propinsi": "Jawa Tengah",
+        "kode_pos": "56512",
+        "email_desa": "bumirejo30082012@gmail.com",
+        "telepon": "+62 811-6012-012",
+        "whatsapp": "628116012012",
+        "alamat_kantor": "Jl. Soekarno Hatta KM 03 Drojogan",
+        "kades_nama": "MUHAMMAD NUR",
+        "kades_nip": "3308091008740003",
+        "sekdes_nama": "MUHAMMAD CHOIRUL FADNI",
+        "jam_senin_kamis": "08.00 - 15.30 WIB",
+        "jam_jumat": "08.00 - 11.30 WIB",
+        "jam_istirahat": "11.30 - 13.00 WIB",
+        "jam_sabtu_minggu": "Tutup \/ Libur"
+    }
+}
