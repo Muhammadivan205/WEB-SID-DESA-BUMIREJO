@@ -47,6 +47,19 @@ unset($_SESSION['flash_surat']);
       <div>
         <strong style="display: block; margin-bottom: 0.2rem; font-size: 0.95rem;"><?= $flash_surat['type'] === 'success' ? 'Permohonan Surat Berhasil Terkirim!' : 'Perhatian:' ?></strong>
         <span style="font-size: 0.875rem;"><?= htmlspecialchars($flash_surat['message'], ENT_QUOTES, 'UTF-8') ?></span>
+        <?php if ($flash_surat['type'] === 'success' && !empty($flash_surat['tiket'])):
+          $wa_admin = htmlspecialchars($desa['whatsapp'] ?? '628116012012', ENT_QUOTES, 'UTF-8');
+          $pesan_notif_wa = "Halo Admin Desa Bumirejo, saya " . ($flash_surat['nama'] ?? 'Warga') . " baru saja mengajukan " . ($flash_surat['nama_surat'] ?? 'Surat') . " dengan No. Tiket: " . $flash_surat['tiket'] . ". Mohon dibantu verifikasi. Terima kasih.";
+        ?>
+          <div style="margin-top: 0.65rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <a href="https://wa.me/<?= $wa_admin ?>?text=<?= urlencode($pesan_notif_wa) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="padding: 0.4rem 0.85rem; font-size: 0.8rem; background-color: #16A34A; border-color: #16A34A;">
+              <i class="fa-brands fa-whatsapp"></i> Kirim Notifikasi ke WA Admin Desa
+            </a>
+            <a href="layanan-surat.php?lacak=<?= urlencode($flash_surat['tiket']) ?>#lacak-surat" class="btn btn-outline" style="padding: 0.4rem 0.85rem; font-size: 0.8rem; background: #FFF;">
+              <i class="fa-solid fa-search"></i> Lacak &amp; Download Berkas
+            </a>
+          </div>
+        <?php endif; ?>
       </div>
     </div>
   <?php endif; ?>
@@ -114,13 +127,19 @@ unset($_SESSION['flash_surat']);
             </label>
             <select name="jenis_surat" required style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: 0.9rem; background-color: #FFFFFF;">
               <option value="">-- Pilih Jenis Layanan Surat --</option>
-              <option value="SKTK">Surat Keterangan Tanggungan Keluarga (Beasiswa / Bansos)</option>
+              <option value="SKTK">Surat Keterangan Tanggungan Keluarga (SKTK)</option>
               <option value="SKU">Surat Keterangan Usaha (SKU) - Untuk KUR / Izin Dagang</option>
-              <option value="SKCK">Surat Pengantar Catatan Kepolisian (SKCK ke Polsek Mungkid)</option>
-              <option value="SKTM">Surat Keterangan Tidak Mampu (SKTM) - Beasiswa / KIP / BPJS</option>
               <option value="SKD">Surat Keterangan Domisili Warga / Lembaga</option>
-              <option value="SKK">Surat Keterangan Kematian / Kelahiran</option>
+              <option value="SKTM">Surat Keterangan Tidak Mampu (SKTM) - Beasiswa / KIP / BPJS</option>
+              <option value="SKCK">Surat Pengantar Catatan Kepolisian (SKCK ke Polsek Mungkid)</option>
+              <option value="SKPN">Surat Pengantar Nikah (N1-N4)</option>
+              <option value="SKL">Surat Keterangan Kelahiran</option>
+              <option value="SKM">Surat Keterangan Kematian</option>
               <option value="SKBN">Surat Keterangan Belum Menikah</option>
+              <option value="SKP">Surat Keterangan Pindah</option>
+              <option value="SKPH">Surat Keterangan Penghasilan</option>
+              <option value="SKAW">Surat Keterangan Ahli Waris</option>
+              <option value="SKU_UMUM">Surat Keterangan Umum / Lainnya</option>
             </select>
           </div>
 
@@ -264,10 +283,13 @@ unset($_SESSION['flash_surat']);
                 </td>
                 <td style="padding: 0.85rem 1rem; font-size: 0.825rem; color: var(--color-text-main);">
                   <div><?= htmlspecialchars($srt['catatan'] ?: ($st === 'Menunggu Verifikasi' ? 'Sedang menunggu telaah operator' : '-'), ENT_QUOTES, 'UTF-8') ?></div>
-                  <?php if ($is_searching_surat && in_array($st, ['Siap Diambil', 'Selesai'])): ?>
-                    <div style="margin-top: 0.4rem;">
+                  <?php if ($is_searching_surat): ?>
+                    <div style="margin-top: 0.45rem; display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                      <a href="cetak-surat.php?id=<?= $srt['id'] ?>&download=1" target="_blank" class="btn btn-primary" style="padding: 0.25rem 0.65rem; font-size: 0.75rem;">
+                        <i class="fa-solid fa-download"></i> Download PDF
+                      </a>
                       <a href="cetak-surat.php?id=<?= $srt['id'] ?>" target="_blank" class="btn btn-outline" style="padding: 0.25rem 0.6rem; font-size: 0.75rem; color: var(--color-primary);">
-                        <i class="fa-solid fa-file-pdf"></i> Lihat / Cetak Surat
+                        <i class="fa-solid fa-print"></i> Lihat / Cetak
                       </a>
                     </div>
                   <?php endif; ?>

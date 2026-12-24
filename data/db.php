@@ -8,6 +8,24 @@
  */
 
 defined('BASEPATH') or define('BASEPATH', true);
+date_default_timezone_set('Asia/Jakarta');
+
+if (!function_exists('format_tanggal_indo')) {
+    /**
+     * Format tanggal/jam WIB dengan nama bulan Bahasa Indonesia.
+     */
+    function format_tanggal_indo($with_time = false) {
+        $bulan = [
+            1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+        ];
+        $tgl = date('d') . ' ' . ($bulan[(int)date('n')] ?? date('F')) . ' ' . date('Y');
+        if ($with_time) {
+            return $tgl . ', ' . date('H:i') . ' WIB';
+        }
+        return $tgl;
+    }
+}
 
 $data_file = __DIR__ . '/desa_data.json';
 

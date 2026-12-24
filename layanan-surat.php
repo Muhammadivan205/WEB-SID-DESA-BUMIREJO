@@ -15,13 +15,19 @@ require_once __DIR__ . '/data/db.php';
 
 // Map jenis surat ke label
 $map_surat = [
-    'SKTK' => 'Surat Keterangan Tanggungan Keluarga',
-    'SKU'  => 'Surat Keterangan Usaha (SKU)',
-    'SKCK' => 'Surat Pengantar SKCK',
-    'SKTM' => 'Surat Keterangan Tidak Mampu (SKTM)',
-    'SKD'  => 'Surat Keterangan Domisili',
-    'SKK'  => 'Surat Keterangan Kelahiran / Kematian',
-    'SKBN' => 'Surat Keterangan Belum Menikah'
+    'SKTK'     => 'Surat Keterangan Tanggungan Keluarga (SKTK)',
+    'SKU'      => 'Surat Keterangan Usaha (SKU)',
+    'SKD'      => 'Surat Keterangan Domisili',
+    'SKTM'     => 'Surat Keterangan Tidak Mampu (SKTM)',
+    'SKCK'     => 'Surat Pengantar Catatan Kepolisian (SKCK)',
+    'SKPN'     => 'Surat Pengantar Nikah (N1-N4)',
+    'SKL'      => 'Surat Keterangan Kelahiran',
+    'SKM'      => 'Surat Keterangan Kematian',
+    'SKBN'     => 'Surat Keterangan Belum Menikah',
+    'SKP'      => 'Surat Keterangan Pindah',
+    'SKPH'     => 'Surat Keterangan Penghasilan',
+    'SKAW'     => 'Surat Keterangan Ahli Waris',
+    'SKU_UMUM' => 'Surat Keterangan Umum / Lainnya'
 ];
 
 // Handle form submission jika ada POST permohonan surat
@@ -52,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajukan_surat'])) {
             'jenis_surat' => $jenis_surat,
             'nama_surat'  => $map_surat[$jenis_surat] ?? $jenis_surat,
             'keperluan'   => $keperluan,
-            'tanggal'     => date('d F Y, H:i') . ' WIB',
+            'tanggal'     => format_tanggal_indo(true),
             'status'      => 'Menunggu Verifikasi',
             'catatan'     => ''
         ];
@@ -64,9 +70,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajukan_surat'])) {
         save_db_data($desa_db);
 
         $_SESSION['flash_surat'] = [
-            'type'    => 'success',
-            'tiket'   => $tiket,
-            'message' => 'Permohonan surat berhasil diajukan dengan Nomor Tiket: ' . $tiket . '. Petugas pelayanan Balai Desa Bumirejo akan memverifikasi berkas Anda.'
+            'type'       => 'success',
+            'tiket'      => $tiket,
+            'nama'       => $nama,
+            'nama_surat' => $new_item['nama_surat'],
+            'message'    => 'Permohonan surat berhasil diajukan dengan Nomor Tiket: ' . $tiket . '. Petugas pelayanan Balai Desa Bumirejo akan memverifikasi berkas Anda.'
         ];
     } else {
         $_SESSION['flash_surat'] = [
