@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['kirim_pengaduan'])) {
             'dusun'     => $dusun,
             'kategori'  => $kategori,
             'isi'       => $isi,
-            'tanggal'   => date('d F Y, H:i') . ' WIB',
+            'tanggal'   => format_tanggal_indo(true),
             'status'    => 'Menunggu',
             'tanggapan' => ''
         ];

@@ -9,11 +9,45 @@
 
 session_start();
 require_once __DIR__ . '/data/db.php';
+require_once __DIR__ . '/data/fonnte.php';
 
 $active_tab = $_GET['tab'] ?? 'aparatur';
 $flash_msg  = $_SESSION['flash_msg'] ?? null;
 $flash_err  = $_SESSION['flash_err'] ?? null;
 unset($_SESSION['flash_msg'], $_SESSION['flash_err']);
+
+// === AUTENTIKASI ADMIN SITEMAN (DEFAULT: username "admin", password kosong) ===
+if (isset($_GET['logout'])) {
+    unset($_SESSION['siteman_admin'], $_SESSION['portal_role']);
+    header('Location: login.php');
+    exit;
+}
+
+$is_admin_logged_in = !empty($_SESSION['siteman_admin']);
+
+// Endpoint ringan untuk polling notifikasi pengajuan baru di Siteman
+if (isset($_GET['check_notif'])) {
+    header('Content-Type: application/json; charset=utf-8');
+    if (!$is_admin_logged_in) {
+        http_response_code(403);
+        echo json_encode(['error' => 'Unauthorized']);
+        exit;
+    }
+    $p_surat = array_values(array_filter($desa_db['permohonan_surat'] ?? [], fn($s) => ($s['status'] ?? '') === 'Menunggu Verifikasi'));
+    $p_aduan = array_values(array_filter($desa_db['pengaduan'] ?? [], fn($p) => ($p['status'] ?? '') === 'Menunggu'));
+    $latest = !empty($p_surat) ? ($p_surat[0]['nama'] . ' (' . ($p_surat[0]['nama_surat'] ?? $p_surat[0]['jenis_surat']) . ')') : '';
+    echo json_encode([
+        'pending_surat'     => count($p_surat),
+        'pending_pengaduan' => count($p_aduan),
+        'latest_surat'      => $latest
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+if (!$is_admin_logged_in) {
+    header('Location: login.php?next=siteman.php');
+    exit;
+}
 
 /**
  * Helper upload gambar lokal ke assets/uploads/ (maks 3 MB).
@@ -497,7 +531,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'id'        => $new_id,
             'judul'     => trim($_POST['judul'] ?? ''),
             'kategori'  => trim($_POST['kategori'] ?? 'Pemerintahan'),
-            'tanggal'   => date('d F Y'),
+            'tanggal'   => format_tanggal_indo(false),
             'penulis'   => trim($_POST['penulis'] ?? 'Operator Desa'),
             'foto'      => $foto_url,
             'ringkasan' => trim($_POST['ringkasan'] ?? ''),
@@ -570,37 +604,137 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // === 9. CRUD PERMOHONAN SURAT WARGA ===
     if ($action === 'tanggapi_surat') {
-        $id = (int)$_POST['id'];
-        if (!isset($desa_db['permohonan_surat'])) {
+        $id = (int)($_POST['id'] ?? 0);
+        if (!isset($desa_db['permohonan_surat']) || !is_array($desa_db['permohonan_surat'])) {
             $desa_db['permohonan_surat'] = [];
         }
+
+        $target_item    = null;
+        $status_sebelum = '';
+        $status_sesudah = '';
+
         foreach ($desa_db['permohonan_surat'] as &$item) {
-            if ($item['id'] === $id) {
-                $item['status']      = trim($_POST['status'] ?? $item['status']);
-                $item['catatan']     = trim($_POST['catatan'] ?? ($item['catatan'] ?? ''));
-                if (!empty($_POST['nomor_surat'])) {
-                    $item['nomor_surat'] = trim($_POST['nomor_surat']);
+            if ((int)($item['id'] ?? 0) === $id) {
+                $status_sebelum  = strtolower(trim((string)($item['status'] ?? '')));
+                $status_baru     = trim((string)($_POST['status'] ?? ($item['status'] ?? '')));
+                $item['status']  = $status_baru;
+                $item['catatan'] = trim((string)($_POST['catatan'] ?? ($item['catatan'] ?? '')));
+                if (trim((string)($_POST['nomor_surat'] ?? '')) !== '') {
+                    $item['nomor_surat'] = trim((string)$_POST['nomor_surat']);
                 }
+                $status_sesudah = strtolower($status_baru);
+                $target_item    = $item;
                 break;
             }
         }
+        unset($item);
+
+        if ($target_item === null) {
+            $_SESSION['flash_err'] = 'Data permohonan surat tidak ditemukan.';
+            header('Location: siteman.php?tab=surat');
+            exit;
+        }
+
+        // Simpan dulu ke JSON agar status ACC tetap tercatat walau WA gagal terkirim
         save_db_data($desa_db);
-        $_SESSION['flash_msg'] = 'Status dan nomor permohonan surat warga berhasil diperbarui!';
+
+        $flash_msg = 'Status dan nomor permohonan surat warga berhasil diperbarui!';
+        $flash_err = null;
+
+        $status_acc_list = ['acc', 'di-acc', 'disetujui', 'setuju', 'siap diambil', 'siap cetak', 'siap', 'selesai', 'terbit'];
+        $sudah_acc       = in_array($status_sebelum, $status_acc_list, true);
+        $baru_di_acc     = in_array($status_sesudah, $status_acc_list, true);
+        $paksa_kirim     = !empty($_POST['kirim_wa_ulang']);
+
+        if ($baru_di_acc && (!$sudah_acc || $paksa_kirim)) {
+            if (!function_exists('fonnte_send_wa') || !function_exists('fonnte_pesan_acc_surat')) {
+                $flash_err = 'File data/fonnte.php belum ditemukan. Pastikan file helper Fonnte sudah dibuat.';
+            } else {
+                // Fallback beberapa kemungkinan nama field nomor WA di JSON / form
+                $no_wa = '';
+                foreach (['no_hp', 'no_wa', 'whatsapp', 'telepon', 'telp', 'hp', 'kontak'] as $k) {
+                    if (!empty($target_item[$k])) {
+                        $no_wa = (string)$target_item[$k];
+                        break;
+                    }
+                }
+                if ($no_wa === '' && !empty($_POST['no_hp'])) {
+                    $no_wa = (string)$_POST['no_hp'];
+                }
+
+                // Pemetaan sesuai struktur data/desa_data.json, cetak-surat.php, dan verifikasi-surat.php
+                $param_id   = (int)($target_item['id'] ?? $id);
+                $tiket      = trim((string)($target_item['tiket'] ?? ''));
+                $kode_jenis = trim((string)($target_item['jenis_surat'] ?? ''));
+                $nama_surat = trim((string)($target_item['nama_surat'] ?? ''));
+                if ($nama_surat === '') {
+                    $nama_surat = $kode_jenis !== '' ? $kode_jenis : 'Surat Keterangan';
+                } elseif ($kode_jenis !== '' && stripos($nama_surat, $kode_jenis) === false) {
+                    $nama_surat .= ' (' . $kode_jenis . ')';
+                }
+
+                $link_cetak = 'cetak-surat.php?id=' . $param_id;
+                $link_verif = 'verifikasi-surat.php?tipe=surat&id=' . $param_id
+                    . ($tiket !== '' ? '&tiket=' . urlencode($tiket) : '');
+
+                $pesan = fonnte_pesan_acc_surat([
+                    'nama'        => (string)($target_item['nama'] ?? 'Warga'),
+                    'jenis_surat' => $nama_surat,
+                    'no_surat'    => (string)($target_item['nomor_surat'] ?? ''),
+                    'link_cetak'  => $link_cetak,
+                    'link_verif'  => $link_verif,
+                ]);
+
+                if ($tiket !== '') {
+                    $pesan = str_replace(
+                        "\n\nSurat sudah dapat Anda ambil atau cetak dengan cara:",
+                        "\nKode Tiket: *{$tiket}*\n\nSurat sudah dapat Anda ambil atau cetak dengan cara:",
+                        $pesan
+                    );
+                }
+
+                if ($target_item['catatan'] !== '') {
+                    $catatan_txt = "\nCatatan Admin:\n" . $target_item['catatan'] . "\n";
+                    $footer_mark = "\n_Pesan ini dikirim otomatis oleh sistem Desa Bumirejo._";
+                    if (strpos($pesan, $footer_mark) !== false) {
+                        $pesan = str_replace($footer_mark, $catatan_txt . $footer_mark, $pesan);
+                    } else {
+                        $pesan .= "\n" . $catatan_txt;
+                    }
+                }
+
+                $wa = fonnte_send_wa($no_wa, $pesan);
+                if (!empty($wa['ok'])) {
+                    $flash_msg = 'Surat berhasil di-ACC & notifikasi WA terkirim ke pemohon.';
+                } else {
+                    $flash_msg = 'Surat berhasil di-ACC, namun notifikasi WA belum terkirim.';
+                    $flash_err = 'Info Fonnte: ' . ($wa['reason'] ?? 'Gagal mengirim pesan.');
+                }
+            }
+        }
+
+        $_SESSION['flash_msg'] = $flash_msg;
+        if ($flash_err !== null) {
+            $_SESSION['flash_err'] = $flash_err;
+        }
         header('Location: siteman.php?tab=surat');
         exit;
     }
 
     if ($action === 'delete_surat') {
-        $id = (int)$_POST['id'];
+        $id = (int)($_POST['id'] ?? 0);
         if (!isset($desa_db['permohonan_surat'])) {
             $desa_db['permohonan_surat'] = [];
         }
-        $desa_db['permohonan_surat'] = array_values(array_filter($desa_db['permohonan_surat'], fn($s) => $s['id'] !== $id));
+        $desa_db['permohonan_surat'] = array_values(
+            array_filter($desa_db['permohonan_surat'], fn($s) => (int)($s['id'] ?? 0) !== $id)
+        );
         save_db_data($desa_db);
         $_SESSION['flash_msg'] = 'Data permohonan surat berhasil dihapus!';
         header('Location: siteman.php?tab=surat');
         exit;
     }
+
 
     // === 10. PENGATURAN DESA TERPUSAT ===
     if ($action === 'save_pengaturan') {
@@ -608,7 +742,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (substr($wa_clean, 0, 1) === '0') {
             $wa_clean = '62' . substr($wa_clean, 1);
         }
-        $desa_db['pengaturan'] = [
+        $desa_db['pengaturan'] = array_merge($desa_db['pengaturan'] ?? [
             'nama_desa'        => trim($_POST['nama_desa'] ?? 'Bumirejo'),
             'nama_kecamatan'   => trim($_POST['nama_kecamatan'] ?? 'Mungkid'),
             'nama_kabupaten'   => trim($_POST['nama_kabupaten'] ?? 'Magelang'),
@@ -625,7 +759,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'jam_jumat'        => trim($_POST['jam_jumat'] ?? '08.00 - 11.30 WIB'),
             'jam_istirahat'    => trim($_POST['jam_istirahat'] ?? '11.30 - 13.00 WIB'),
             'jam_sabtu_minggu' => trim($_POST['jam_sabtu_minggu'] ?? 'Tutup / Libur')
-        ];
+        ]);
         save_db_data($desa_db);
         $_SESSION['flash_msg'] = 'Pengaturan Identitas & Kontak Siaga Desa berhasil diperbarui di seluruh halaman!';
         header('Location: siteman.php?tab=pengaturan');
@@ -686,7 +820,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <link rel="stylesheet" href="assets/css/style.css">
   <style>
     body { background-color: #F1F5F9; }
-    .admin-header { background-color: #0D281E; color: #FFFFFF; padding: 0.85rem 0; border-bottom: 3px solid var(--color-accent); }
+    .admin-header { background-color: #0D281E; color: #FFFFFF; padding: 0.75rem 0; border-bottom: 3px solid var(--color-accent); }
+    .admin-header-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
+    .admin-header-brand h2 { font-size: 1.05rem; color: #FFFFFF; margin: 0; font-weight: 800; line-height: 1.25; }
+    .admin-header-brand span { font-size: 0.75rem; color: #CBD5E1; }
+    .admin-header-actions { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+    .admin-header-user { font-size: 0.8rem; color: #E2E8F0; margin-right: 0.2rem; }
+    .admin-pub-btn { display: inline-flex; align-items: center; gap: 0.4rem; color: #FFFFFF; border: 1px solid rgba(255,255,255,0.3); font-size: 0.8rem; font-weight: 600; padding: 0.42rem 0.85rem; border-radius: var(--radius-sm); text-decoration: none; transition: background-color 0.2s; }
+    .admin-pub-btn:hover { background-color: rgba(255,255,255,0.12); color: #FFFFFF; }
+    .admin-logout-btn { display: inline-flex; align-items: center; gap: 0.4rem; background-color: #DC2626; border: 1px solid #DC2626; color: #FFFFFF; font-size: 0.8rem; font-weight: 600; padding: 0.42rem 0.9rem; border-radius: var(--radius-sm); text-decoration: none; transition: background-color 0.2s; }
+    .admin-logout-btn:hover { background-color: #B91C1C; border-color: #B91C1C; color: #FFFFFF; }
     .admin-nav { background-color: #FFFFFF; border-bottom: 1px solid var(--color-border); padding: 0.5rem 0; }
     .admin-tab-btn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.6rem 1rem; font-weight: 600; font-size: 0.85rem; border-radius: var(--radius-sm); color: var(--color-text-muted); text-decoration: none; transition: all 0.2s; }
     .admin-tab-btn.active { background-color: var(--color-primary-subtle); color: var(--color-primary); }
@@ -696,30 +839,129 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     .modal.active { display: flex; }
     .modal-content { background: #FFFFFF; border-radius: var(--radius-md); max-width: 650px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 1.5rem; }
   </style>
+
+<style id="sitemanSidebarStyle">
+  .admin-header { position: sticky; top: 0; z-index: 1030; }
+  .admin-header > .container { max-width: 100% !important; width: 100% !important; padding-left: 1.25rem !important; padding-right: 1.25rem !important; }
+  .admin-menu-toggle {
+    display: none; align-items: center; justify-content: center;
+    width: 36px; height: 36px; border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.1);
+    color: #fff; font-size: 1rem; cursor: pointer; flex-shrink: 0;
+  }
+  .admin-shell { display: flex; align-items: flex-start; min-height: calc(100vh - 64px); width: 100%; }
+  .admin-sidebar {
+    width: 256px; flex-shrink: 0; background: #FFFFFF;
+    border-right: 1px solid var(--color-border, #E2E8F0);
+    position: sticky; top: var(--admin-hdr-h, 64px);
+    height: calc(100vh - var(--admin-hdr-h, 64px));
+    display: flex; flex-direction: column; overflow-y: auto; z-index: 1020;
+  }
+  .admin-sidebar-head { display: flex; align-items: center; justify-content: space-between; padding: 0.9rem 1rem 0.6rem; border-bottom: 1px solid #F1F5F9; }
+  .admin-sidebar-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #64748B; display: flex; align-items: center; gap: 0.45rem; }
+  .admin-sidebar-close { display: none; background: #F1F5F9; border: none; width: 30px; height: 30px; border-radius: 6px; color: #334155; cursor: pointer; font-size: 0.95rem; }
+  .admin-sidebar-nav { padding: 0.65rem; flex: 1 1 auto; }
+  .admin-sidebar-nav .container,
+  .admin-sidebar-nav > div,
+  .admin-sidebar-nav .container > div,
+  .admin-sidebar-nav ul {
+    display: flex !important; flex-direction: column !important; align-items: stretch !important;
+    gap: 0.22rem !important; max-width: none !important; width: 100% !important;
+    margin: 0 !important; padding: 0 !important; background: transparent !important;
+    border: none !important; overflow: visible !important; flex-wrap: nowrap !important;
+    list-style: none !important;
+  }
+  .admin-sidebar-nav .admin-tab-btn,
+  .admin-sidebar-nav a {
+    display: flex !important; align-items: center !important; gap: 0.65rem !important;
+    width: 100% !important; padding: 0.65rem 0.85rem !important;
+    font-size: 0.85rem !important; font-weight: 600 !important; color: #334155 !important;
+    border-radius: 8px !important; text-decoration: none !important;
+    white-space: normal !important; line-height: 1.3 !important; box-sizing: border-box !important;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .admin-sidebar-nav .admin-tab-btn i,
+  .admin-sidebar-nav a i { width: 18px; text-align: center; flex-shrink: 0; color: #64748B; }
+  .admin-sidebar-nav .admin-tab-btn:hover,
+  .admin-sidebar-nav a:hover { background: #F1F5F9 !important; color: #0D281E !important; }
+  .admin-sidebar-nav .admin-tab-btn:hover i,
+  .admin-sidebar-nav a:hover i { color: #115E3C; }
+  .admin-sidebar-nav .admin-tab-btn.active,
+  .admin-sidebar-nav a.active {
+    background: var(--color-primary-subtle, #ECFDF5) !important;
+    color: var(--color-primary, #115E3C) !important; font-weight: 700 !important;
+    box-shadow: inset 3px 0 0 var(--color-primary, #115E3C);
+  }
+  .admin-sidebar-nav .admin-tab-btn.active i,
+  .admin-sidebar-nav a.active i { color: var(--color-primary, #115E3C); }
+  .admin-sidebar-foot { padding: 0.7rem 0.65rem; border-top: 1px solid #E2E8F0; display: flex; flex-direction: column; gap: 0.25rem; }
+  .admin-sidebar-foot a { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0.85rem; border-radius: 8px; font-size: 0.82rem; font-weight: 600; color: #475569; text-decoration: none; }
+  .admin-sidebar-foot a:hover { background: #F1F5F9; color: #0F172A; }
+  .admin-sidebar-foot a.is-logout { color: #DC2626; }
+  .admin-sidebar-foot a.is-logout:hover { background: #FEF2F2; color: #B91C1C; }
+  .admin-main { flex: 1 1 auto; min-width: 0; padding: 1.25rem 1.5rem 2.5rem; }
+  .admin-main > .container { max-width: 100% !important; width: 100% !important; padding: 0 !important; margin: 0 !important; }
+  .admin-sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.45); z-index: 1040; }
+  .siteman-pg-hidden { display: none !important; }
+  .siteman-pg-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 0.6rem; padding: 0.68rem 0.9rem; margin-top: 0.5rem;
+    background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; font-size: 0.8rem; color: #475569;
+  }
+  .siteman-pg-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; }
+  .siteman-pg-btn { min-width: 30px; height: 30px; padding: 0 0.55rem; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #334155; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+  .siteman-pg-btn:hover:not(:disabled) { border-color: #115E3C; color: #115E3C; }
+  .siteman-pg-btn.active { background: #115E3C; border-color: #115E3C; color: #FFFFFF; }
+  .siteman-pg-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .siteman-pg-dots { padding: 0 0.25rem; color: #94A3B8; }
+  @media (max-width: 960px) {
+    .admin-menu-toggle { display: inline-flex; }
+    .admin-sidebar {
+      position: fixed; top: 0; left: 0; height: 100vh; width: 270px; max-width: 82vw;
+      transform: translateX(-100%); transition: transform 0.22s ease; z-index: 1050;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.22);
+    }
+    .admin-sidebar.open { transform: translateX(0); }
+    .admin-sidebar-close { display: inline-flex; align-items: center; justify-content: center; }
+    .admin-sidebar-backdrop.open { display: block; }
+    .admin-main { padding: 1rem 0.9rem 2rem; }
+  }
+</style>
 </head>
 <body>
 
   <!-- Header Admin -->
   <header class="admin-header">
-    <div class="container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.85rem;">
-      <div style="display: flex; align-items: center; gap: 0.85rem;">
-        <img src="assets/img/logo-magelang.png" alt="Logo Magelang" height="42">
-        <div>
-          <h2 style="font-size: 1.15rem; color: #FFFFFF; margin: 0; font-weight: 800;">SITEMAN ADMIN OPENSID</h2>
-          <span style="font-size: 0.75rem; color: #CBD5E1;">Pemerintah Desa Bumirejo, Kec. Mungkid, Kab. Magelang</span>
-        </div>
+    <div class="container admin-header-inner">
+      <div class="admin-header-brand">
+        <h2>SITEMAN ADMIN OPENSID</h2>
+        <span>Pemerintah Desa Bumirejo, Kec. Mungkid, Kab. Magelang</span>
       </div>
-      <div style="display: flex; align-items: center; gap: 0.85rem;">
-        <span style="font-size: 0.825rem; color: #E2E8F0;"><i class="fa-solid fa-user-shield"></i> Operator Pelayanan Desa</span>
-        <a href="index.php" class="btn btn-outline" style="color: #FFFFFF !important; border-color: rgba(255,255,255,0.3); font-size: 0.8rem; padding: 0.4rem 0.85rem;">
+      <div class="admin-header-actions">
+        <span class="admin-header-user">
+          <i class="fa-solid fa-user-shield"></i> Admin Desa
+        </span>
+        <a href="index.php" class="admin-pub-btn">
           <i class="fa-solid fa-arrow-left"></i> Lihat Web Publik
+        </a>
+        <a href="siteman.php?logout=1" class="admin-logout-btn">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
         </a>
       </div>
     </div>
   </header>
 
+
   <!-- Tab Menu Modul CRUD Lengkap -->
-  <nav class="admin-nav">
+  <div class="admin-shell">
+  <div class="admin-sidebar-backdrop" id="adminSidebarBackdrop"></div>
+  <aside class="admin-sidebar" id="adminSidebar" aria-label="Menu Admin">
+    <div class="admin-sidebar-head">
+      <span class="admin-sidebar-label"><i class="fa-solid fa-layer-group"></i> Menu Admin</span>
+      <button type="button" class="admin-sidebar-close" id="adminSidebarClose" aria-label="Tutup Menu"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <nav class="admin-sidebar-nav" aria-label="Navigasi Panel Siteman">
+
     <div class="container" style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
       <a href="siteman.php?tab=aparatur" class="admin-tab-btn <?= $active_tab === 'aparatur' ? 'active' : '' ?>">
         <i class="fa-solid fa-users"></i> Pamong
@@ -767,7 +1009,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <i class="fa-solid fa-gear"></i> Pengaturan & Backup
       </a>
     </div>
-  </nav>
+  
+    </nav>
+  </aside>
+  <div class="admin-main" id="adminMain">
+
 
   <main style="padding: 2rem 0;">
     <div class="container">
@@ -783,6 +1029,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div style="background-color: #FEE2E2; border: 1px solid #FCA5A5; color: #991B1B; padding: 0.85rem 1.25rem; border-radius: var(--radius-sm); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
           <i class="fa-solid fa-circle-exclamation"></i>
           <strong>Gagal:</strong> <?= htmlspecialchars($flash_err, ENT_QUOTES, 'UTF-8') ?>
+        </div>
+      <?php endif; ?>
+
+      <!-- Banner Notifikasi Pengajuan Baru (Surat / Pengaduan) -->
+      <?php
+      $notif_surat_cnt = count(array_filter($desa_db['permohonan_surat'] ?? [], fn($s) => ($s['status'] ?? '') === 'Menunggu Verifikasi'));
+      $notif_aduan_cnt = count(array_filter($desa_db['pengaduan'] ?? [], fn($p) => ($p['status'] ?? '') === 'Menunggu'));
+      if ($notif_surat_cnt > 0 || $notif_aduan_cnt > 0):
+      ?>
+        <div style="background: linear-gradient(90deg, #EFF6FF 0%, #F0FDF4 100%); border: 1px solid #93C5FD; border-left: 4px solid #0284C7; color: #0F172A; padding: 0.85rem 1.15rem; border-radius: var(--radius-sm); margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+          <div style="display: flex; align-items: center; gap: 0.65rem; font-size: 0.875rem;">
+            <i class="fa-solid fa-bell fa-shake" style="color: #0284C7; font-size: 1.1rem;"></i>
+            <span>
+              <strong>Notifikasi Pengajuan Masuk:</strong>
+              <?php if ($notif_surat_cnt > 0): ?>
+                <strong><?= $notif_surat_cnt ?></strong> permohonan surat menunggu verifikasi<?= $notif_aduan_cnt > 0 ? ' &bull; ' : '.' ?>
+              <?php endif; ?>
+              <?php if ($notif_aduan_cnt > 0): ?>
+                <strong><?= $notif_aduan_cnt ?></strong> pengaduan warga menunggu tindak lanjut.
+              <?php endif; ?>
+            </span>
+          </div>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+            <?php if ($notif_surat_cnt > 0 && $active_tab !== 'surat'): ?>
+              <a href="siteman.php?tab=surat" class="btn btn-primary" style="padding: 0.35rem 0.75rem; font-size: 0.775rem; background: #0284C7; border-color: #0284C7;">
+                <i class="fa-solid fa-file-signature"></i> Proses Surat (<?= $notif_surat_cnt ?>)
+              </a>
+            <?php endif; ?>
+            <?php if ($notif_aduan_cnt > 0 && $active_tab !== 'pengaduan'): ?>
+              <a href="siteman.php?tab=pengaduan" class="btn btn-outline" style="padding: 0.35rem 0.75rem; font-size: 0.775rem;">
+                <i class="fa-solid fa-bullhorn"></i> Lihat Aduan (<?= $notif_aduan_cnt ?>)
+              </a>
+            <?php endif; ?>
+            <button type="button" id="btnEnableBrowserNotif" onclick="enableBrowserNotif()" class="btn btn-outline" style="padding: 0.35rem 0.75rem; font-size: 0.75rem; display: none;">
+              <i class="fa-solid fa-desktop"></i> Aktifkan Notifikasi Desktop
+            </button>
+          </div>
         </div>
       <?php endif; ?>
 
@@ -1661,160 +1944,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <?php endif; ?>
 
       <!-- ===================================================================
-           TAB: PENGATURAN IDENTITAS DESA & BACKUP DATABASE
-           =================================================================== -->
-      <?php if ($active_tab === 'pengaturan'): 
-        $cfg = get_desa_config();
-      ?>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; align-items: start;">
-          <!-- Form Pengaturan Terpusat -->
-          <div class="card-desa">
-            <div class="card-header-desa">
-              <h3 class="card-title-desa">
-                <i class="fa-solid fa-sliders"></i> Pengaturan Identitas & Kontak Siaga Desa
-              </h3>
-            </div>
-            <div class="card-body-desa">
-              <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 1.25rem;">
-                Perubahan di sini otomatis berlaku di Header, Footer, Tombol WA Siaga Desa, Halaman Kontak, dan Cetak Surat/Laporan.
-              </p>
-              <form action="siteman.php?tab=pengaturan" method="POST">
-                <input type="hidden" name="action" value="save_pengaturan">
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
-                  <div class="form-group">
-                    <label style="font-size: 0.825rem; font-weight: 600;">Nama Desa</label>
-                    <input type="text" name="nama_desa" class="form-control" value="<?= htmlspecialchars($cfg['nama_desa']) ?>" required>
-                  </div>
-                  <div class="form-group">
-                    <label style="font-size: 0.825rem; font-weight: 600;">Kecamatan</label>
-                    <input type="text" name="nama_kecamatan" class="form-control" value="<?= htmlspecialchars($cfg['nama_kecamatan']) ?>" required>
-                  </div>
-                  <div class="form-group">
-                    <label style="font-size: 0.825rem; font-weight: 600;">Kabupaten</label>
-                    <input type="text" name="nama_kabupaten" class="form-control" value="<?= htmlspecialchars($cfg['nama_kabupaten']) ?>" required>
-                  </div>
-                  <div class="form-group">
-                    <label style="font-size: 0.825rem; font-weight: 600;">Provinsi</label>
-                    <input type="text" name="nama_propinsi" class="form-control" value="<?= htmlspecialchars($cfg['nama_propinsi']) ?>" required>
-                  </div>
-                </div>
-
-                <div class="form-group">
-                  <label style="font-size: 0.825rem; font-weight: 600;">Alamat Kantor Balai Desa</label>
-                  <input type="text" name="alamat_kantor" class="form-control" value="<?= htmlspecialchars($cfg['alamat_kantor']) ?>" required>
-                </div>
-
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
-                  <div class="form-group">
-                    <label style="font-size: 0.825rem; font-weight: 600;">No. WhatsApp Siaga Desa (628xxx)</label>
-                    <input type="text" name="whatsapp" class="form-control" value="<?= htmlspecialchars($cfg['whatsapp']) ?>" required placeholder="628116012012">
-                  </div>
-                  <div class="form-group">
-                    <label style="font-size: 0.825rem; font-weight: 600;">Telepon Kantor</label>
-                    <input type="text" name="telepon" class="form-control" value="<?= htmlspecialchars($cfg['telepon']) ?>">
-                  </div>
-                </div>
-
-                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 0.75rem;">
-                  <div class="form-group">
-                    <label style="font-size: 0.825rem; font-weight: 600;">Email Resmi Desa</label>
-                    <input type="email" name="email_desa" class="form-control" value="<?= htmlspecialchars($cfg['email_desa']) ?>">
-                  </div>
-                  <div class="form-group">
-                    <label style="font-size: 0.825rem; font-weight: 600;">Kode Pos</label>
-                    <input type="text" name="kode_pos" class="form-control" value="<?= htmlspecialchars($cfg['kode_pos']) ?>">
-                  </div>
-                </div>
-
-                <hr style="border: none; border-top: 1px solid var(--color-border); margin: 1rem 0;">
-
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
-                  <div class="form-group">
-                    <label style="font-size: 0.825rem; font-weight: 600;">Nama Kepala Desa</label>
-                    <input type="text" name="kades_nama" class="form-control" value="<?= htmlspecialchars($cfg['kades_nama']) ?>" required>
-                  </div>
-                  <div class="form-group">
-                    <label style="font-size: 0.825rem; font-weight: 600;">NIP / NIAP Kepala Desa</label>
-                    <input type="text" name="kades_nip" class="form-control" value="<?= htmlspecialchars($cfg['kades_nip']) ?>">
-                  </div>
-                </div>
-
-                <div class="form-group">
-                  <label style="font-size: 0.825rem; font-weight: 600;">Nama Sekretaris Desa</label>
-                  <input type="text" name="sekdes_nama" class="form-control" value="<?= htmlspecialchars($cfg['sekdes_nama']) ?>">
-                </div>
-
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
-                  <div class="form-group">
-                    <label style="font-size: 0.8rem; font-weight: 600;">Jam Layanan Senin - Kamis</label>
-                    <input type="text" name="jam_senin_kamis" class="form-control" value="<?= htmlspecialchars($cfg['jam_senin_kamis']) ?>">
-                  </div>
-                  <div class="form-group">
-                    <label style="font-size: 0.8rem; font-weight: 600;">Jam Layanan Jumat</label>
-                    <input type="text" name="jam_jumat" class="form-control" value="<?= htmlspecialchars($cfg['jam_jumat']) ?>">
-                  </div>
-                  <div class="form-group">
-                    <label style="font-size: 0.8rem; font-weight: 600;">Istirahat Jumat</label>
-                    <input type="text" name="jam_istirahat" class="form-control" value="<?= htmlspecialchars($cfg['jam_istirahat']) ?>">
-                  </div>
-                  <div class="form-group">
-                    <label style="font-size: 0.8rem; font-weight: 600;">Sabtu - Minggu</label>
-                    <input type="text" name="jam_sabtu_minggu" class="form-control" value="<?= htmlspecialchars($cfg['jam_sabtu_minggu']) ?>">
-                  </div>
-                </div>
-
-                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
-                  <i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan Desa
-                </button>
-              </form>
-            </div>
-          </div>
-
-          <!-- Backup & Restore Database JSON -->
-          <div style="display: flex; flex-direction: column; gap: 1.5rem;">
-            <div class="card-desa">
-              <div class="card-header-desa">
-                <h3 class="card-title-desa">
-                  <i class="fa-solid fa-download"></i> Backup Database Desa (.JSON)
-                </h3>
-              </div>
-              <div class="card-body-desa">
-                <p style="font-size: 0.85rem; color: var(--color-text-muted); line-height: 1.6; margin-bottom: 1rem;">
-                  Unduh seluruh data portal (permohonan surat, pengaduan warga, berita, UMKM, aparatur, dusun, dan pengaturan) dalam satu file cadangan <code>.json</code>. Disarankan dilakukan rutin sebelum update hosting.
-                </p>
-                <a href="siteman.php?backup_db=json" class="btn btn-primary" style="width: 100%; text-align: center; justify-content: center;">
-                  <i class="fa-solid fa-cloud-arrow-down"></i> Download Backup Database Sekarang
-                </a>
-              </div>
-            </div>
-
-            <div class="card-desa">
-              <div class="card-header-desa">
-                <h3 class="card-title-desa">
-                  <i class="fa-solid fa-upload"></i> Pulihkan (Restore) Database
-                </h3>
-              </div>
-              <div class="card-body-desa">
-                <p style="font-size: 0.85rem; color: #B45309; background: #FEF3C7; padding: 0.75rem; border-radius: var(--radius-sm); border-left: 3px solid #D97706; margin-bottom: 1rem;">
-                  <strong>Perhatian:</strong> Proses restore akan menimpa seluruh data saat ini dengan isi file backup yang Anda unggah.
-                </p>
-                <form action="siteman.php?tab=pengaturan" method="POST" enctype="multipart/form-data" onsubmit="return confirm('Yakin ingin memulihkan database dari file backup ini? Data saat ini akan ditimpa.');">
-                  <input type="hidden" name="action" value="restore_db">
-                  <div class="form-group">
-                    <label style="font-size: 0.825rem; font-weight: 600;">Pilih File Backup (.json) *</label>
-                    <input type="file" name="backup_file" accept=".json,application/json" class="form-control" required>
-                  </div>
-                  <button type="submit" class="btn btn-outline" style="width: 100%; border-color: #D97706; color: #B45309;">
-                    <i class="fa-solid fa-rotate-left"></i> Restore Database dari File
-                  </button>
-                </form>
-              </div>
-            </div>
-          </div>
-        </div>
-      <?php endif; ?>
-
-      <!-- ===================================================================
            TAB: DATA PENDUDUK DESA (PAGINATED & EXCEL IMPORT)
            =================================================================== -->
       <?php if ($active_tab === 'penduduk'):
@@ -1849,7 +1978,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             return true;
         }));
 
-        $per_page = 50;
+        $per_page = 15;
         $total_filtered = count($filtered_penduduk);
         $total_pages = max(1, (int)ceil($total_filtered / $per_page));
         $page = max(1, min($total_pages, (int)($_GET['p'] ?? 1)));
@@ -2176,160 +2305,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <?php endif; ?>
 
       <!-- ===================================================================
-           TAB: PENGATURAN IDENTITAS DESA & BACKUP DATABASE
-           =================================================================== -->
-      <?php if ($active_tab === 'pengaturan'): 
-        $cfg = get_desa_config();
-      ?>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; align-items: start;">
-          <!-- Form Pengaturan Terpusat -->
-          <div class="card-desa">
-            <div class="card-header-desa">
-              <h3 class="card-title-desa">
-                <i class="fa-solid fa-sliders"></i> Pengaturan Identitas & Kontak Siaga Desa
-              </h3>
-            </div>
-            <div class="card-body-desa">
-              <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 1.25rem;">
-                Perubahan di sini otomatis berlaku di Header, Footer, Tombol WA Siaga Desa, Halaman Kontak, dan Cetak Surat/Laporan.
-              </p>
-              <form action="siteman.php?tab=pengaturan" method="POST">
-                <input type="hidden" name="action" value="save_pengaturan">
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
-                  <div class="form-group">
-                    <label style="font-size: 0.825rem; font-weight: 600;">Nama Desa</label>
-                    <input type="text" name="nama_desa" class="form-control" value="<?= htmlspecialchars($cfg['nama_desa']) ?>" required>
-                  </div>
-                  <div class="form-group">
-                    <label style="font-size: 0.825rem; font-weight: 600;">Kecamatan</label>
-                    <input type="text" name="nama_kecamatan" class="form-control" value="<?= htmlspecialchars($cfg['nama_kecamatan']) ?>" required>
-                  </div>
-                  <div class="form-group">
-                    <label style="font-size: 0.825rem; font-weight: 600;">Kabupaten</label>
-                    <input type="text" name="nama_kabupaten" class="form-control" value="<?= htmlspecialchars($cfg['nama_kabupaten']) ?>" required>
-                  </div>
-                  <div class="form-group">
-                    <label style="font-size: 0.825rem; font-weight: 600;">Provinsi</label>
-                    <input type="text" name="nama_propinsi" class="form-control" value="<?= htmlspecialchars($cfg['nama_propinsi']) ?>" required>
-                  </div>
-                </div>
-
-                <div class="form-group">
-                  <label style="font-size: 0.825rem; font-weight: 600;">Alamat Kantor Balai Desa</label>
-                  <input type="text" name="alamat_kantor" class="form-control" value="<?= htmlspecialchars($cfg['alamat_kantor']) ?>" required>
-                </div>
-
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
-                  <div class="form-group">
-                    <label style="font-size: 0.825rem; font-weight: 600;">No. WhatsApp Siaga Desa (628xxx)</label>
-                    <input type="text" name="whatsapp" class="form-control" value="<?= htmlspecialchars($cfg['whatsapp']) ?>" required placeholder="628116012012">
-                  </div>
-                  <div class="form-group">
-                    <label style="font-size: 0.825rem; font-weight: 600;">Telepon Kantor</label>
-                    <input type="text" name="telepon" class="form-control" value="<?= htmlspecialchars($cfg['telepon']) ?>">
-                  </div>
-                </div>
-
-                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 0.75rem;">
-                  <div class="form-group">
-                    <label style="font-size: 0.825rem; font-weight: 600;">Email Resmi Desa</label>
-                    <input type="email" name="email_desa" class="form-control" value="<?= htmlspecialchars($cfg['email_desa']) ?>">
-                  </div>
-                  <div class="form-group">
-                    <label style="font-size: 0.825rem; font-weight: 600;">Kode Pos</label>
-                    <input type="text" name="kode_pos" class="form-control" value="<?= htmlspecialchars($cfg['kode_pos']) ?>">
-                  </div>
-                </div>
-
-                <hr style="border: none; border-top: 1px solid var(--color-border); margin: 1rem 0;">
-
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
-                  <div class="form-group">
-                    <label style="font-size: 0.825rem; font-weight: 600;">Nama Kepala Desa</label>
-                    <input type="text" name="kades_nama" class="form-control" value="<?= htmlspecialchars($cfg['kades_nama']) ?>" required>
-                  </div>
-                  <div class="form-group">
-                    <label style="font-size: 0.825rem; font-weight: 600;">NIP / NIAP Kepala Desa</label>
-                    <input type="text" name="kades_nip" class="form-control" value="<?= htmlspecialchars($cfg['kades_nip']) ?>">
-                  </div>
-                </div>
-
-                <div class="form-group">
-                  <label style="font-size: 0.825rem; font-weight: 600;">Nama Sekretaris Desa</label>
-                  <input type="text" name="sekdes_nama" class="form-control" value="<?= htmlspecialchars($cfg['sekdes_nama']) ?>">
-                </div>
-
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
-                  <div class="form-group">
-                    <label style="font-size: 0.8rem; font-weight: 600;">Jam Layanan Senin - Kamis</label>
-                    <input type="text" name="jam_senin_kamis" class="form-control" value="<?= htmlspecialchars($cfg['jam_senin_kamis']) ?>">
-                  </div>
-                  <div class="form-group">
-                    <label style="font-size: 0.8rem; font-weight: 600;">Jam Layanan Jumat</label>
-                    <input type="text" name="jam_jumat" class="form-control" value="<?= htmlspecialchars($cfg['jam_jumat']) ?>">
-                  </div>
-                  <div class="form-group">
-                    <label style="font-size: 0.8rem; font-weight: 600;">Istirahat Jumat</label>
-                    <input type="text" name="jam_istirahat" class="form-control" value="<?= htmlspecialchars($cfg['jam_istirahat']) ?>">
-                  </div>
-                  <div class="form-group">
-                    <label style="font-size: 0.8rem; font-weight: 600;">Sabtu - Minggu</label>
-                    <input type="text" name="jam_sabtu_minggu" class="form-control" value="<?= htmlspecialchars($cfg['jam_sabtu_minggu']) ?>">
-                  </div>
-                </div>
-
-                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
-                  <i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan Desa
-                </button>
-              </form>
-            </div>
-          </div>
-
-          <!-- Backup & Restore Database JSON -->
-          <div style="display: flex; flex-direction: column; gap: 1.5rem;">
-            <div class="card-desa">
-              <div class="card-header-desa">
-                <h3 class="card-title-desa">
-                  <i class="fa-solid fa-download"></i> Backup Database Desa (.JSON)
-                </h3>
-              </div>
-              <div class="card-body-desa">
-                <p style="font-size: 0.85rem; color: var(--color-text-muted); line-height: 1.6; margin-bottom: 1rem;">
-                  Unduh seluruh data portal (permohonan surat, pengaduan warga, berita, UMKM, aparatur, dusun, dan pengaturan) dalam satu file cadangan <code>.json</code>. Disarankan dilakukan rutin sebelum update hosting.
-                </p>
-                <a href="siteman.php?backup_db=json" class="btn btn-primary" style="width: 100%; text-align: center; justify-content: center;">
-                  <i class="fa-solid fa-cloud-arrow-down"></i> Download Backup Database Sekarang
-                </a>
-              </div>
-            </div>
-
-            <div class="card-desa">
-              <div class="card-header-desa">
-                <h3 class="card-title-desa">
-                  <i class="fa-solid fa-upload"></i> Pulihkan (Restore) Database
-                </h3>
-              </div>
-              <div class="card-body-desa">
-                <p style="font-size: 0.85rem; color: #B45309; background: #FEF3C7; padding: 0.75rem; border-radius: var(--radius-sm); border-left: 3px solid #D97706; margin-bottom: 1rem;">
-                  <strong>Perhatian:</strong> Proses restore akan menimpa seluruh data saat ini dengan isi file backup yang Anda unggah.
-                </p>
-                <form action="siteman.php?tab=pengaturan" method="POST" enctype="multipart/form-data" onsubmit="return confirm('Yakin ingin memulihkan database dari file backup ini? Data saat ini akan ditimpa.');">
-                  <input type="hidden" name="action" value="restore_db">
-                  <div class="form-group">
-                    <label style="font-size: 0.825rem; font-weight: 600;">Pilih File Backup (.json) *</label>
-                    <input type="file" name="backup_file" accept=".json,application/json" class="form-control" required>
-                  </div>
-                  <button type="submit" class="btn btn-outline" style="width: 100%; border-color: #D97706; color: #B45309;">
-                    <i class="fa-solid fa-rotate-left"></i> Restore Database dari File
-                  </button>
-                </form>
-              </div>
-            </div>
-          </div>
-        </div>
-      <?php endif; ?>
-
-      <!-- ===================================================================
            TAB: PERMOHONAN LAYANAN SURAT WARGA
            =================================================================== -->
       <?php if ($active_tab === 'surat'): 
@@ -2355,6 +2330,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
               Total: <strong><?= count($list_surat) ?></strong> Berkas | 
               Menunggu: <strong style="color: #0284C7;"><?= count(array_filter($list_surat, fn($x) => ($x['status'] ?? '') === 'Menunggu Verifikasi')) ?></strong>
             </div>
+          </div>
+        </div>
+
+        <!-- Buat Surat Cepat Tanpa Antre CRUD -->
+        <div class="card-desa" style="margin-bottom: 1.25rem; border-left: 4px solid var(--color-primary);">
+          <div class="card-body-desa" style="padding: 1rem;">
+            <form action="cetak-surat.php" method="GET" target="_blank" style="display: flex; gap: 0.65rem; flex-wrap: wrap; align-items: center;">
+              <strong style="font-size: 0.875rem; color: var(--color-heading); white-space: nowrap;">
+                <i class="fa-solid fa-bolt" style="color: #D97706;"></i> Buat Surat Cepat:
+              </strong>
+              <select name="jenis" class="form-control" style="margin-top: 0; width: auto; min-width: 240px;">
+                <option value="SKTK">Surat Keterangan Tanggungan Keluarga (SKTK)</option>
+                <option value="SKU">Surat Keterangan Usaha (SKU)</option>
+                <option value="SKD">Surat Keterangan Domisili</option>
+                <option value="SKTM">Surat Keterangan Tidak Mampu (SKTM)</option>
+                <option value="SKCK">Surat Pengantar SKCK</option>
+                <option value="SKPN">Surat Pengantar Nikah (N1-N4)</option>
+                <option value="SKL">Surat Keterangan Kelahiran</option>
+                <option value="SKM">Surat Keterangan Kematian</option>
+                <option value="SKBN">Surat Keterangan Belum Menikah</option>
+                <option value="SKP">Surat Keterangan Pindah</option>
+                <option value="SKPH">Surat Keterangan Penghasilan</option>
+                <option value="SKAW">Surat Keterangan Ahli Waris</option>
+                <option value="SKU_UMUM">Surat Keterangan Umum / Lainnya</option>
+              </select>
+              <input type="text" name="autofill_nik" class="form-control" style="margin-top: 0; flex: 1; min-width: 210px;" placeholder="Ketik NIK / Nama Warga (opsional, otomatis isi)...">
+              <button type="submit" class="btn btn-primary" style="white-space: nowrap;">
+                <i class="fa-solid fa-print"></i> Langsung Buka &amp; Cetak
+              </button>
+            </form>
           </div>
         </div>
 
@@ -2767,6 +2772,253 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       document.getElementById('btn_modal_cetak').href = 'cetak-surat.php?id=' + data.id;
       openModal('modalEditSurat');
     }
+
+    // === NOTIFIKASI REAL-TIME PENGAJUAN BARU ===
+    let lastPendingSurat = <?= (int)$notif_surat_cnt ?>;
+    let lastPendingAduan = <?= (int)$notif_aduan_cnt ?>;
+
+    (function initNotifBtn() {
+      const btn = document.getElementById('btnEnableBrowserNotif');
+      if (btn && 'Notification' in window && Notification.permission === 'default') {
+        btn.style.display = 'inline-flex';
+      }
+    })();
+
+    function enableBrowserNotif() {
+      if ('Notification' in window) {
+        Notification.requestPermission().then(perm => {
+          const btn = document.getElementById('btnEnableBrowserNotif');
+          if (btn && perm !== 'default') btn.style.display = 'none';
+        });
+      }
+    }
+
+    function playNotifBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      } catch (e) {}
+    }
+
+    function showToastNotif(title, msg, url) {
+      let box = document.getElementById('toastNotifBox');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'toastNotifBox';
+        box.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:10000;background:#0D281E;color:#fff;padding:1rem 1.25rem;border-radius:8px;box-shadow:0 10px 25px rgba(0,0,0,0.25);max-width:340px;border-left:4px solid #F59E0B;';
+        document.body.appendChild(box);
+      }
+      box.innerHTML = '<div style="font-weight:700;margin-bottom:4px;"><i class="fa-solid fa-bell" style="color:#F59E0B;"></i> ' + title + '</div>'
+        + '<div style="font-size:0.85rem;color:#E2E8F0;margin-bottom:8px;">' + msg + '</div>'
+        + '<a href="' + url + '" style="display:inline-block;background:#16A34A;color:#fff;padding:4px 10px;border-radius:4px;font-size:0.8rem;text-decoration:none;font-weight:600;">Buka Sekarang</a>';
+      playNotifBeep();
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(title, { body: msg });
+      }
+    }
+
+    setInterval(function() {
+      fetch('siteman.php?check_notif=1')
+        .then(r => r.json())
+        .then(d => {
+          if (d.pending_surat > lastPendingSurat) {
+            showToastNotif('Pengajuan Surat Baru!', 'Pemohon: ' + (d.latest_surat || 'Warga Desa Bumirejo'), 'siteman.php?tab=surat');
+          } else if (d.pending_pengaduan > lastPendingAduan) {
+            showToastNotif('Pengaduan Warga Baru!', 'Ada ' + d.pending_pengaduan + ' aduan menunggu ditindaklanjuti.', 'siteman.php?tab=pengaduan');
+          }
+          lastPendingSurat = d.pending_surat;
+          lastPendingAduan = d.pending_pengaduan;
+        })
+        .catch(() => {});
+    }, 20000);
   </script>
+
+  </div>
+</div>
+
+<script id="sitemanSidebarScript">
+(function () {
+  const MAX_ROWS = 15;
+  const hdr = document.querySelector('.admin-header');
+  const sb = document.getElementById('adminSidebar');
+  const bd = document.getElementById('adminSidebarBackdrop');
+  const btnClose = document.getElementById('adminSidebarClose');
+
+  const syncHdrHeight = () => {
+    if (hdr) document.documentElement.style.setProperty('--admin-hdr-h', hdr.offsetHeight + 'px');
+  };
+  syncHdrHeight();
+  window.addEventListener('resize', syncHdrHeight);
+
+  const toggleDrawer = (open) => {
+    if (!sb || !bd) return;
+    sb.classList.toggle('open', open);
+    bd.classList.toggle('open', open);
+  };
+
+  if (hdr && !document.getElementById('adminMenuToggle')) {
+    const inner = hdr.querySelector('.container') || hdr.firstElementChild;
+    if (inner && inner.firstElementChild) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'adminMenuToggle';
+      btn.className = 'admin-menu-toggle';
+      btn.setAttribute('aria-label', 'Buka Menu Sidebar');
+      btn.innerHTML = '<i class="fa-solid fa-bars"></i>';
+      btn.addEventListener('click', () => toggleDrawer(!sb.classList.contains('open')));
+      const leftWrap = document.createElement('div');
+      leftWrap.style.cssText = 'display:flex;align-items:center;gap:0.75rem;min-width:0;';
+      const first = inner.firstElementChild;
+      inner.insertBefore(leftWrap, first);
+      leftWrap.appendChild(btn);
+      leftWrap.appendChild(first);
+    }
+  }
+  btnClose?.addEventListener('click', () => toggleDrawer(false));
+  bd?.addEventListener('click', () => toggleDrawer(false));
+  sb?.addEventListener('click', (e) => {
+    if (e.target.closest('a') && window.innerWidth <= 960) toggleDrawer(false);
+  });
+
+  const getRows = (table) => {
+    const rows = [];
+    Array.from(table.tBodies || []).forEach((tb) => {
+      Array.from(tb.rows).forEach((tr) => rows.push(tr));
+    });
+    if (!rows.length) {
+      Array.from(table.querySelectorAll(':scope > tr')).forEach((tr) => {
+        if (!tr.querySelector('th')) rows.push(tr);
+      });
+    }
+    return rows;
+  };
+
+  const findAnchor = (table) => {
+    const p = table.parentElement;
+    if (p && p.tagName === 'DIV') {
+      const ox = getComputedStyle(p).overflowX;
+      if (p.classList.contains('table-responsive') || ox === 'auto' || ox === 'scroll') return p;
+    }
+    return table;
+  };
+
+  const buildPages = (cur, total) => {
+    if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+    const out = [1];
+    if (cur > 3) out.push('...');
+    for (let i = Math.max(2, cur - 1); i <= Math.min(total - 1, cur + 1); i++) out.push(i);
+    if (cur < total - 2) out.push('...');
+    out.push(total);
+    return out;
+  };
+
+  const paginate = (table, pageReq) => {
+    if (new URLSearchParams(window.location.search).get('tab') === 'penduduk') return;
+    const allRows = getRows(table);
+    const anchor = findAnchor(table);
+    let bar = anchor.nextElementSibling?.classList.contains('siteman-pg-bar')
+      ? anchor.nextElementSibling : null;
+
+    if (!allRows.length || (allRows.length === 1 && allRows[0].cells.length === 1 && allRows[0].cells[0].colSpan > 1)) {
+      if (bar) bar.remove();
+      return;
+    }
+
+    const activeRows = allRows.filter((tr) => tr.style.display !== 'none');
+    allRows.forEach((tr) => { if (tr.style.display === 'none') tr.classList.remove('siteman-pg-hidden'); });
+    const total = activeRows.length;
+    if (total === 0) { if (bar) bar.remove(); return; }
+
+    const totalPages = Math.max(1, Math.ceil(total / MAX_ROWS));
+    const cur = Math.min(totalPages, Math.max(1, pageReq || Number(table.dataset.pgPage || 1)));
+    table.dataset.pgPage = String(cur);
+
+    const start = (cur - 1) * MAX_ROWS;
+    const end = Math.min(start + MAX_ROWS, total);
+    activeRows.forEach((tr, idx) => tr.classList.toggle('siteman-pg-hidden', idx < start || idx >= end));
+
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.className = 'siteman-pg-bar';
+      anchor.insertAdjacentElement('afterend', bar);
+    }
+    bar.innerHTML = '';
+
+    const info = document.createElement('span');
+    info.textContent = 'Menampilkan ' + (start + 1) + '–' + end + ' dari ' + total + ' data' + (total <= MAX_ROWS ? '  : '');
+    bar.appendChild(info);
+
+    if (totalPages > 1) {
+      const btns = document.createElement('div');
+      btns.className = 'siteman-pg-btns';
+      const mk = (label, target, disabled, active, aria) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'siteman-pg-btn' + (active ? ' active' : '');
+        b.textContent = label;
+        b.disabled = disabled;
+        if (aria) b.setAttribute('aria-label', aria);
+        if (!disabled && !active) {
+          b.addEventListener('click', () => {
+            paginate(table, target);
+            anchor.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          });
+        }
+        return b;
+      };
+      btns.appendChild(mk('‹', cur - 1, cur === 1, false, 'Sebelumnya'));
+      buildPages(cur, totalPages).forEach((p) => {
+        if (p === '...') {
+          const d = document.createElement('span');
+          d.className = 'siteman-pg-dots';
+          d.textContent = '…';
+          btns.appendChild(d);
+        } else {
+          btns.appendChild(mk(String(p), p, false, p === cur, 'Halaman ' + p));
+        }
+      });
+      btns.appendChild(mk('›', cur + 1, cur === totalPages, false, 'Berikutnya'));
+      bar.appendChild(btns);
+    }
+  };
+
+  const initTables = () => {
+    document.querySelectorAll('.admin-main table').forEach((t) => {
+      if ((t.parentElement && t.parentElement.closest('table')) || t.closest('.modal')) return;
+      paginate(t, 1);
+      if (!t.dataset.pgObs && t.tBodies.length) {
+        t.dataset.pgObs = '1';
+        new MutationObserver(() => paginate(t, Number(t.dataset.pgPage || 1)))
+          .observe(t.tBodies[0], { childList: true });
+      }
+    });
+  };
+
+  let timer = null;
+  document.addEventListener('input', (e) => {
+    if (e.target.closest('.modal')) return;
+    if (!e.target.matches('input[type="search"], input[id*="cari" i], input[id*="search" i], input[name*="cari" i], input[name*="search" i], input[placeholder*="cari" i], input[placeholder*="search" i]')) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      document.querySelectorAll('.admin-main table').forEach((t) => {
+        if (!t.closest('.modal') && !(t.parentElement && t.parentElement.closest('table'))) paginate(t, 1);
+      });
+    }, 60);
+  });
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initTables);
+  else initTables();
+})();
+</script>
+
 </body>
 </html>

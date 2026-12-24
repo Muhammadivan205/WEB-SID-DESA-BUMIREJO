@@ -28,13 +28,19 @@ if (empty($desa_config['kades_nama'])) {
 
 // Map jenis surat
 $daftar_jenis_surat = [
-    'SKTK' => 'Surat Keterangan Tanggungan Keluarga',
-    'SKU'  => 'Surat Keterangan Usaha (SKU)',
-    'SKCK' => 'Surat Pengantar Catatan Kepolisian (SKCK)',
-    'SKTM' => 'Surat Keterangan Tidak Mampu (SKTM)',
-    'SKD'  => 'Surat Keterangan Domisili',
-    'SKK'  => 'Surat Keterangan Kematian / Kelahiran',
-    'SKBN' => 'Surat Keterangan Belum Menikah'
+    'SKTK'     => 'Surat Keterangan Tanggungan Keluarga',
+    'SKU'      => 'Surat Keterangan Usaha (SKU)',
+    'SKD'      => 'Surat Keterangan Domisili',
+    'SKTM'     => 'Surat Keterangan Tidak Mampu (SKTM)',
+    'SKCK'     => 'Surat Pengantar Catatan Kepolisian (SKCK)',
+    'SKPN'     => 'Surat Pengantar Nikah (N1-N4)',
+    'SKL'      => 'Surat Keterangan Kelahiran',
+    'SKM'      => 'Surat Keterangan Kematian',
+    'SKBN'     => 'Surat Keterangan Belum Menikah',
+    'SKP'      => 'Surat Keterangan Pindah',
+    'SKPH'     => 'Surat Keterangan Penghasilan',
+    'SKAW'     => 'Surat Keterangan Ahli Waris',
+    'SKU_UMUM' => 'Surat Keterangan Umum / Lainnya'
 ];
 
 // Cari data berdasarkan ID permohonan atau autofill_nik dari database penduduk
@@ -88,7 +94,7 @@ if ($id_surat > 0 && !empty($desa_db['permohonan_surat'])) {
 }
 
 // Jika ada aksi POST untuk menyimpan update surat dari generator
-if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['simpan_surat'])) {
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['simpan_surat']) && !empty($_SESSION['siteman_admin'])) {
     $target_id = (int)($_POST['id'] ?? 0);
     $nomor_baru = trim($_POST['nomor_surat'] ?? '');
     $status_baru = trim($_POST['status'] ?? 'Siap Diambil');
@@ -288,7 +294,7 @@ $wa_url = "https://wa.me/" . $clean_wa . "?text=" . urlencode($pesan_wa);
   <title><?= htmlspecialchars($daftar_jenis_surat[$jenis_surat] ?? 'Surat Keterangan') ?> - <?= htmlspecialchars($nama_pemohon) ?></title>
   <link rel="icon" type="image/png" href="assets/img/logo-magelang.png">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
     /* Reset & Base Styles */
     *, *::before, *::after {
@@ -631,7 +637,7 @@ $wa_url = "https://wa.me/" . $clean_wa . "?text=" . urlencode($pesan_wa);
 
       <!-- Selector Ganti Template Surat -->
       <form method="GET" action="cetak-surat.php" style="display: inline-flex; align-items: center; gap: 0.35rem;">
-        <?php if ($id_surat > 0): ?>
+        <?php if ($id_surat > 0 && !empty($_SESSION['siteman_admin'])): ?>
           <input type="hidden" name="id" value="<?= $id_surat ?>">
         <?php elseif ($autofill_nik !== ''): ?>
           <input type="hidden" name="autofill_nik" value="<?= htmlspecialchars($autofill_nik) ?>">
@@ -650,7 +656,7 @@ $wa_url = "https://wa.me/" . $clean_wa . "?text=" . urlencode($pesan_wa);
         <i class="fa-solid fa-pen-to-square"></i> <span id="textToggleEdit">Edit Teks</span>
       </button>
 
-      <?php if ($id_surat > 0): ?>
+      <?php if ($id_surat > 0 && !empty($_SESSION['siteman_admin'])): ?>
       <!-- Simpan Editan ke Database -->
       <form method="POST" action="cetak-surat.php?id=<?= $id_surat ?>" id="formSimpanEditLayar" style="display: inline;">
         <input type="hidden" name="simpan_edit_layar" value="1">
@@ -669,19 +675,19 @@ $wa_url = "https://wa.me/" . $clean_wa . "?text=" . urlencode($pesan_wa);
         <i class="fa-solid fa-stamp"></i> <span id="textToggleStempel">Stempel Digital</span>
       </button>
 
-      <!-- Toggle QR Verifikasi -->
-      <button type="button" class="tool-btn" style="background-color: #334155; color: #FFF;" onclick="toggleQrCode()" id="btnToggleQr" title="Tampilkan/Sembunyikan QR Code Verifikasi">
-        <i class="fa-solid fa-qrcode"></i> QR
-      </button>
-
       <!-- Tombol WhatsApp Pemohon -->
       <a href="<?= $wa_url ?>" target="_blank" class="tool-btn btn-wa" title="Kirim Notifikasi Surat Siap Ambil ke WA Pemohon">
         <i class="fa-brands fa-whatsapp"></i> Chat Pemohon
       </a>
 
+      <!-- Tombol Download PDF Langsung -->
+      <button type="button" class="tool-btn" style="background-color: #DC2626; color: #FFF;" onclick="downloadPdfSurat()" id="btnDownloadPdf" title="Download langsung sebagai file PDF">
+        <i class="fa-solid fa-file-pdf"></i> Download PDF
+      </button>
+
       <!-- Tombol Cetak Dokumen -->
-      <button type="button" class="tool-btn btn-print" onclick="window.print()" title="Cetak langsung ke Printer atau Simpan sebagai PDF">
-        <i class="fa-solid fa-print"></i> Cetak / Simpan PDF
+      <button type="button" class="tool-btn btn-print" onclick="window.print()" title="Cetak langsung ke Printer">
+        <i class="fa-solid fa-print"></i> Cetak
       </button>
     </div>
   </header>
@@ -854,6 +860,83 @@ $wa_url = "https://wa.me/" . $clean_wa . "?text=" . urlencode($pesan_wa);
         </p>
       </div>
 
+    <?php elseif ($jenis_surat === 'SKPN'): ?>
+      <!-- KONTEN: SURAT PENGANTAR NIKAH (N1-N4) -->
+      <div class="editable-field" style="font-size: 11pt; line-height: 1.5; margin: 12px 0;">
+        <p style="text-indent: 35px; margin-bottom: 8px;">
+          Berdasarkan data administrasi kependudukan yang ada di Pemerintah Desa Bumirejo, orang tersebut di atas benar-benar warga penduduk Desa Bumirejo yang berstatus belum pernah menikah / berstatus siap melangsungkan pernikahan secara sah menurut hukum dan agama.
+        </p>
+        <p style="text-indent: 35px;">
+          Surat Pengantar Nikah (Model N1-N4) ini diberikan untuk melengkapi persyaratan pencatatan pernikahan di Kantor Urusan Agama (KUA) Kecamatan Mungkid. Keterangan tambahan: <strong><?= htmlspecialchars(strtoupper($keperluan ?: 'PENCATATAN PERNIKAHAN')) ?></strong>.
+        </p>
+      </div>
+
+    <?php elseif ($jenis_surat === 'SKL'): ?>
+      <!-- KONTEN: SURAT KETERANGAN KELAHIRAN -->
+      <div class="editable-field" style="font-size: 11pt; line-height: 1.5; margin: 12px 0;">
+        <p style="text-indent: 35px; margin-bottom: 8px;">
+          Berdasarkan keterangan pelapor serta catatan register kependudukan Desa Bumirejo, orang tersebut di atas telah melaporkan peristiwa kelahiran warga di wilayah Desa Bumirejo, Kecamatan Mungkid, Kabupaten Magelang.
+        </p>
+        <p style="text-indent: 35px;">
+          Surat Keterangan Kelahiran ini diterbitkan guna keperluan pengurusan Akta Kelahiran / Kartu Keluarga di Dinas Kependudukan dan Pencatatan Sipil: <strong><?= htmlspecialchars(strtoupper($keperluan ?: 'PENGURUSAN AKTA KELAHIRAN')) ?></strong>.
+        </p>
+      </div>
+
+    <?php elseif ($jenis_surat === 'SKM' || $jenis_surat === 'SKK'): ?>
+      <!-- KONTEN: SURAT KETERANGAN KEMATIAN -->
+      <div class="editable-field" style="font-size: 11pt; line-height: 1.5; margin: 12px 0;">
+        <p style="text-indent: 35px; margin-bottom: 8px;">
+          Berdasarkan laporan keluarga / ketua RT setempat dan register kependudukan Desa Bumirejo, diterangkan bahwa warga tersebut di atas telah meninggal dunia dan tercatat sebagai penduduk Desa Bumirejo, Kecamatan Mungkid, Kabupaten Magelang.
+        </p>
+        <p style="text-indent: 35px;">
+          Surat Keterangan Kematian ini dibuat untuk keperluan administrasi kependudukan / Akta Kematian / klaim hak ahli waris: <strong><?= htmlspecialchars(strtoupper($keperluan ?: 'PENGURUSAN AKTA KEMATIAN')) ?></strong>.
+        </p>
+      </div>
+
+    <?php elseif ($jenis_surat === 'SKBN'): ?>
+      <!-- KONTEN: SURAT KETERANGAN BELUM MENIKAH -->
+      <div class="editable-field" style="font-size: 11pt; line-height: 1.5; margin: 12px 0;">
+        <p style="text-indent: 35px; margin-bottom: 8px;">
+          Berdasarkan data kependudukan dan catatan Pemerintah Desa Bumirejo, orang tersebut di atas adalah benar-benar warga Desa Bumirejo dan sampai dengan surat ini diterbitkan berstatus <strong>BELUM PERNAH MENIKAH</strong>.
+        </p>
+        <p style="text-indent: 35px;">
+          Surat keterangan ini diterbitkan guna keperluan: <strong><?= htmlspecialchars(strtoupper($keperluan ?: 'PERSYARATAN ADMINISTRASI')) ?></strong>.
+        </p>
+      </div>
+
+    <?php elseif ($jenis_surat === 'SKP'): ?>
+      <!-- KONTEN: SURAT KETERANGAN PINDAH -->
+      <div class="editable-field" style="font-size: 11pt; line-height: 1.5; margin: 12px 0;">
+        <p style="text-indent: 35px; margin-bottom: 8px;">
+          Berdasarkan permohonan yang bersangkutan dan data kependudukan Desa Bumirejo, orang tersebut di atas mengajukan perpindahan domisili / tempat tinggal dari wilayah Desa Bumirejo, Kecamatan Mungkid, Kabupaten Magelang.
+        </p>
+        <p style="text-indent: 35px;">
+          Surat Keterangan Pindah ini diterbitkan sebagai pengantar pengurusan Surat Keterangan Pindah Warga Negara Indonesia (SKPWNI) dengan keterangan tujuan: <strong><?= htmlspecialchars(strtoupper($keperluan ?: 'PINDAH DOMISILI')) ?></strong>.
+        </p>
+      </div>
+
+    <?php elseif ($jenis_surat === 'SKPH'): ?>
+      <!-- KONTEN: SURAT KETERANGAN PENGHASILAN -->
+      <div class="editable-field" style="font-size: 11pt; line-height: 1.5; margin: 12px 0;">
+        <p style="text-indent: 35px; margin-bottom: 8px;">
+          Berdasarkan keterangan yang bersangkutan serta kondisi sosial ekonomi di lingkungan tempat tinggalnya, orang tersebut di atas adalah warga Desa Bumirejo yang bekerja sebagai <strong><?= htmlspecialchars($pekerjaan_pemohon) ?></strong> dengan rata-rata penghasilan sebagaimana tercantum pada keterangan pemohon.
+        </p>
+        <p style="text-indent: 35px;">
+          Surat Keterangan Penghasilan ini diterbitkan untuk keperluan: <strong><?= htmlspecialchars(strtoupper($keperluan ?: 'PERSYARATAN BEASISWA / KREDIT / ADMINISTRASI')) ?></strong>.
+        </p>
+      </div>
+
+    <?php elseif ($jenis_surat === 'SKAW'): ?>
+      <!-- KONTEN: SURAT KETERANGAN AHLI WARIS -->
+      <div class="editable-field" style="font-size: 11pt; line-height: 1.5; margin: 12px 0;">
+        <p style="text-indent: 35px; margin-bottom: 8px;">
+          Berdasarkan catatan register kependudukan Desa Bumirejo dan surat pernyataan para saksi / keluarga, orang tersebut di atas adalah benar-benar merupakan ahli waris yang sah sesuai ketentuan yang berlaku di wilayah Desa Bumirejo, Kecamatan Mungkid, Kabupaten Magelang.
+        </p>
+        <p style="text-indent: 35px;">
+          Surat Keterangan Ahli Waris ini diterbitkan guna keperluan: <strong><?= htmlspecialchars(strtoupper($keperluan ?: 'PENGURUSAN HAK WARIS / PERBANKAN')) ?></strong>.
+        </p>
+      </div>
+
     <?php else: ?>
       <!-- KONTEN: SURAT KETERANGAN UMUM / DOMISILI -->
       <div class="editable-field" style="font-size: 11pt; line-height: 1.5; margin: 12px 0;">
@@ -871,12 +954,8 @@ $wa_url = "https://wa.me/" . $clean_wa . "?text=" . urlencode($pesan_wa);
       Demikian surat ini dibuat untuk dapat digunakan sebagaimana mestinya.
     </div>
 
-    <!-- 7. TANDA TANGAN KEPALA DESA BUMIREJO + QR VERIFIKASI -->
-    <div class="tanda-tangan-box" style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 22px;">
-      <div id="qrVerifikasiWrap" style="text-align: center; padding: 4px 8px; border: 1px solid #CBD5E1; border-radius: 4px; background: #FFF;">
-        <div id="qrCodeBox" style="display: inline-block;"></div>
-        <div style="font-size: 7pt; color: #334155; font-family: sans-serif; margin-top: 2px;">Scan Verifikasi Surat</div>
-      </div>
+    <!-- 7. TANDA TANGAN KEPALA DESA BUMIREJO -->
+    <div class="tanda-tangan-box" style="display: flex; justify-content: flex-end; align-items: flex-end; margin-top: 22px;">
       <div class="ttd-kanan">
         <div class="editable-field" id="elTanggalSurat">Bumirejo, <?= htmlspecialchars($tanggal_surat) ?></div>
         <div class="editable-field" style="margin-top: 2px;">Kepala Desa Bumirejo</div>
@@ -963,23 +1042,6 @@ $wa_url = "https://wa.me/" . $clean_wa . "?text=" . urlencode($pesan_wa);
       }
     }
 
-    // Inisialisasi QR Code Verifikasi
-    (function initQr() {
-      const qrEl = document.getElementById('qrCodeBox');
-      if (qrEl && typeof QRCode !== 'undefined') {
-        const basePath = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
-        const verifyUrl = basePath + 'verifikasi-surat.php?tipe=surat&id=<?= (int)$id_surat ?>';
-        new QRCode(qrEl, {
-          text: verifyUrl,
-          width: 64,
-          height: 64,
-          colorDark: "#0F172A",
-          colorLight: "#ffffff",
-          correctLevel: QRCode.CorrectLevel.M
-        });
-      }
-    })();
-
     let stempelAktif = false;
     function toggleStempelDigital() {
       stempelAktif = !stempelAktif;
@@ -989,11 +1051,47 @@ $wa_url = "https://wa.me/" . $clean_wa . "?text=" . urlencode($pesan_wa);
       btn.style.backgroundColor = stempelAktif ? '#16A34A' : '#4F46E5';
     }
 
-    let qrAktif = true;
-    function toggleQrCode() {
-      qrAktif = !qrAktif;
-      document.getElementById('qrVerifikasiWrap').style.display = qrAktif ? 'block' : 'none';
+    function downloadPdfSurat() {
+      const el = document.getElementById('suratArea');
+      if (typeof html2pdf === 'undefined') {
+        window.print();
+        return;
+      }
+      const noPrintEls = el.querySelectorAll('.no-print');
+      noPrintEls.forEach(n => n.style.display = 'none');
+      const prevPadding = el.style.padding;
+      const prevBorder = el.style.border;
+      const prevShadow = el.style.boxShadow;
+      el.style.border = 'none';
+      el.style.boxShadow = 'none';
+      el.style.padding = '0';
+
+      const fileName = <?= json_encode(preg_replace('/[^A-Za-z0-9_\-]/', '_', ($jenis_surat . '_' . ($nama_pemohon ?: 'Warga'))) . '.pdf') ?>;
+      html2pdf().set({
+        margin: [12, 15, 12, 15],
+        filename: fileName,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      }).from(el).save().then(() => {
+        noPrintEls.forEach(n => n.style.display = '');
+        el.style.border = prevBorder;
+        el.style.boxShadow = prevShadow;
+        el.style.padding = prevPadding;
+      }).catch(() => {
+        noPrintEls.forEach(n => n.style.display = '');
+        el.style.border = prevBorder;
+        el.style.boxShadow = prevShadow;
+        el.style.padding = prevPadding;
+        window.print();
+      });
     }
+
+    <?php if (isset($_GET['download']) && $_GET['download'] == '1'): ?>
+    window.addEventListener('load', function() {
+      setTimeout(downloadPdfSurat, 400);
+    });
+    <?php endif; ?>
 
     function simpanEditanKeDb() {
       const noEl = document.getElementById('elNomorSurat');
