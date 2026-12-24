@@ -43,11 +43,6 @@ foreach ($dusun_list as $d) {
       Pembagian wilayah administratif rukun warga, rukun tetangga, dan sebaran potensi <?= count($dusun_list) ?> dusun.
     </p>
   </div>
-  <div>
-    <a href="siteman.php?tab=dusun" class="btn btn-outline" style="font-size: 0.85rem;" title="Kelola Data Wilayah Dusun">
-      <i class="fa-solid fa-pen-to-square"></i> Kelola Dusun (CRUD Admin)
-    </a>
-  </div>
 </div>
 
 <!-- Ringkasan Statistik Kartu Agregat -->

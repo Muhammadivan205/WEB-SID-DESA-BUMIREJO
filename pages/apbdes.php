@@ -35,11 +35,6 @@ $surplus = $pendapatan_total - $belanja_total;
       Laporan terbuka penetapan dan realisasi Anggaran Pendapatan dan Belanja Desa untuk keterbukaan publik warga.
     </p>
   </div>
-  <div>
-    <a href="siteman.php?tab=apbdes" class="btn btn-outline" style="font-size: 0.85rem;" title="Kelola Anggaran di Admin">
-      <i class="fa-solid fa-pen-to-square"></i> Kelola APBDes (Admin CRUD)
-    </a>
-  </div>
 </div>
 
 <!-- Highlight Ringkasan Anggaran (3 Kartu Utama) -->

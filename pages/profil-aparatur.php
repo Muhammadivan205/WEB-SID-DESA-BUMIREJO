@@ -31,14 +31,6 @@ $aparatur_list = $desa_db['aparatur'] ?? [];
       Susunan Organisasi dan Tata Kerja (SOTK) Pemerintah Desa Bumirejo, Kecamatan Mungkid, Kabupaten Magelang.
     </p>
   </div>
-  <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-    <button type="button" data-open-modal="welcome" class="btn btn-outline" style="font-size: 0.85rem;" title="Lihat Foto Bersama Pamong Desa">
-      <i class="fa-solid fa-image"></i> Lihat Foto Resmi Pamong
-    </button>
-    <a href="siteman.php?tab=aparatur" class="btn btn-primary" style="font-size: 0.85rem;" title="Masuk ke Panel Pengelolaan Data">
-      <i class="fa-solid fa-pen-to-square"></i> Kelola Data (CRUD)
-    </a>
-  </div>
 </div>
 
 <!-- Foto Bersama Jajaran Pamong & Perangkat Desa Bumirejo -->

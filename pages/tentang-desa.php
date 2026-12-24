@@ -32,9 +32,6 @@ $tentang = $desa_db['tentang'] ?? [];
     </p>
   </div>
   <div>
-    <a href="siteman.php?tab=tentang" class="btn btn-outline" style="font-size: 0.85rem;" title="Edit Konten Profil Desa">
-      <i class="fa-solid fa-pen-to-square"></i> Kelola Visi & Profil (CRUD Admin)
-    </a>
   </div>
 </div>
 

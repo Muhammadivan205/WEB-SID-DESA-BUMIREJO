@@ -26,6 +26,53 @@ $telepon_desa     = htmlspecialchars($desa['telepon'] ?? '+62 811-6012-012', ENT
 $whatsapp_desa    = htmlspecialchars($desa['whatsapp'] ?? '628116012012', ENT_QUOTES, 'UTF-8');
 $alamat_kantor    = htmlspecialchars($desa['alamat_kantor'] ?? 'Jl. Soekarno Hatta KM 03 Drojogan', ENT_QUOTES, 'UTF-8');
 
+// Deteksi halaman aktif secara dinamis untuk underline menu navigasi
+$script_name  = $_SERVER['SCRIPT_NAME'] ?? ($_SERVER['PHP_SELF'] ?? '');
+$current_page = strtolower(basename($script_name));
+if ($current_page === '' || substr($current_page, -4) !== '.php') {
+    $req_path     = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
+    $uri_base     = strtolower(basename($req_path));
+    $current_page = ($uri_base !== '' && substr($uri_base, -4) === '.php') ? $uri_base : 'index.php';
+}
+
+$profil_pages = [
+    'profil-aparatur.php',
+    'tentang-desa.php',
+    'lembaga-desa.php',
+    'wilayah-dusun.php',
+    'statistik-penduduk.php',
+];
+$transparansi_pages = [
+    'apbdes.php',
+    'rkpdes.php',
+    'lppd.php',
+    'unduh-dokumen.php',
+];
+$layanan_pages = [
+    'layanan-surat.php',
+    'cetak-surat.php',
+    'verifikasi-surat.php',
+];
+$potensi_pages = [
+    'produk-umkm.php',
+    'potensi-tani.php',
+];
+$artikel_pages = [
+    'artikel.php',
+    'artikel-detail.php',
+];
+$kontak_pages = [
+    'kontak.php',
+];
+
+$is_beranda      = ($current_page === 'index.php');
+$is_profil       = in_array($current_page, $profil_pages, true);
+$is_transparansi = in_array($current_page, $transparansi_pages, true);
+$is_layanan      = in_array($current_page, $layanan_pages, true);
+$is_potensi      = in_array($current_page, $potensi_pages, true);
+$is_artikel      = in_array($current_page, $artikel_pages, true);
+$is_kontak       = in_array($current_page, $kontak_pages, true);
+
 // Title halaman dinamis
 $page_title = isset($title) && !empty($title) 
     ? htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . " - Website Resmi Desa {$nama_desa}" 
@@ -75,35 +122,6 @@ $theme_url = isset($theme_url) ? rtrim($theme_url, '/') : '../assets';
   <!-- =========================================================================
        1. TOPBAR INFORMASI & KONTAK LAYANAN KANTOR
        ========================================================================= -->
-  <aside class="site-topbar" aria-label="Informasi Kontak Instansi">
-    <div class="container">
-      <div class="topbar-wrapper">
-        <div class="topbar-left">
-          <span class="topbar-item" title="Alamat Kantor Balai Desa">
-            <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-            <span><?= $alamat_kantor ?>, Kec. <?= $nama_kecamatan ?></span>
-          </span>
-          <span class="topbar-item" title="Jam Operasional Pelayanan Kantor">
-            <i class="fa-regular fa-clock" aria-hidden="true"></i>
-            <span>Senin - Jumat: 08:00 - 15:30 WIB</span>
-          </span>
-        </div>
-        <div class="topbar-right">
-          <span class="badge-status-pelayanan" title="Status Pelayanan Tatap Muka di Kantor Desa">
-            Pelayanan Kantor Aktif
-          </span>
-          <span class="topbar-item">
-            <i class="fa-solid fa-phone" aria-hidden="true"></i>
-            <a href="tel:<?= $telepon_desa ?>"><?= $telepon_desa ?></a>
-          </span>
-          <span class="topbar-item">
-            <i class="fa-solid fa-envelope" aria-hidden="true"></i>
-            <a href="mailto:<?= $email_desa ?>"><?= $email_desa ?></a>
-          </span>
-        </div>
-      </div>
-    </div>
-  </aside>
 
   <!-- =========================================================================
        2. RUNNING TEXT / PENGUMUMAN RESMI PEMERINTAH DESA (TICKER)
@@ -168,50 +186,50 @@ $theme_url = isset($theme_url) ? rtrim($theme_url, '/') : '../assets';
     <div class="container nav-container">
       <!-- Menu Navigasi Desktop -->
       <ul class="nav-desktop-menu">
-        <li class="active">
-          <a href="index.php"><i class="fa-solid fa-house" aria-hidden="true"></i> Beranda</a>
+        <li<?= $is_beranda ? ' class="active"' : '' ?>>
+          <a href="index.php"<?= $is_beranda ? ' aria-current="page"' : '' ?>><i class="fa-solid fa-house" aria-hidden="true"></i> Beranda</a>
         </li>
-        <li>
+        <li<?= $is_profil ? ' class="active"' : '' ?>>
           <a href="#profil" aria-haspopup="true">
             Profil Desa <i class="fa-solid fa-chevron-down chevron" aria-hidden="true"></i>
           </a>
           <ul class="nav-dropdown" aria-label="Submenu Profil Desa">
-            <li><a href="profil-aparatur.php"><i class="fa-solid fa-users-gear" aria-hidden="true"></i> Struktur Aparatur & Pamong</a></li>
-            <li><a href="tentang-desa.php"><i class="fa-solid fa-landmark" aria-hidden="true"></i> Sejarah, Visi & Misi</a></li>
-            <li><a href="lembaga-desa.php"><i class="fa-solid fa-sitemap" aria-hidden="true"></i> BPD, LPMD & RT/RW</a></li>
-            <li><a href="wilayah-dusun.php"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> Wilayah Dusun & Batas Desa</a></li>
-            <li><a href="statistik-penduduk.php"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Statistik & Demografi Penduduk</a></li>
+            <li<?= $current_page === 'profil-aparatur.php' ? ' class="active"' : '' ?>><a href="profil-aparatur.php"<?= $current_page === 'profil-aparatur.php' ? ' aria-current="page"' : '' ?>><i class="fa-solid fa-users-gear" aria-hidden="true"></i> Struktur Aparatur & Pamong</a></li>
+            <li<?= $current_page === 'tentang-desa.php' ? ' class="active"' : '' ?>><a href="tentang-desa.php"<?= $current_page === 'tentang-desa.php' ? ' aria-current="page"' : '' ?>><i class="fa-solid fa-landmark" aria-hidden="true"></i> Sejarah, Visi & Misi</a></li>
+            <li<?= $current_page === 'lembaga-desa.php' ? ' class="active"' : '' ?>><a href="lembaga-desa.php"<?= $current_page === 'lembaga-desa.php' ? ' aria-current="page"' : '' ?>><i class="fa-solid fa-sitemap" aria-hidden="true"></i> BPD, LPMD & RT/RW</a></li>
+            <li<?= $current_page === 'wilayah-dusun.php' ? ' class="active"' : '' ?>><a href="wilayah-dusun.php"<?= $current_page === 'wilayah-dusun.php' ? ' aria-current="page"' : '' ?>><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> Wilayah Dusun & Batas Desa</a></li>
+            <li<?= $current_page === 'statistik-penduduk.php' ? ' class="active"' : '' ?>><a href="statistik-penduduk.php"<?= $current_page === 'statistik-penduduk.php' ? ' aria-current="page"' : '' ?>><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Statistik & Demografi Penduduk</a></li>
           </ul>
         </li>
-        <li>
+        <li<?= $is_transparansi ? ' class="active"' : '' ?>>
           <a href="#transparansi" aria-haspopup="true">
             Transparansi <i class="fa-solid fa-chevron-down chevron" aria-hidden="true"></i>
           </a>
           <ul class="nav-dropdown" aria-label="Submenu Transparansi Anggaran">
-            <li><a href="apbdes.php"><i class="fa-solid fa-chart-pie" aria-hidden="true"></i> APBDes 2026 Transparan</a></li>
-            <li><a href="rkpdes.php"><i class="fa-solid fa-file-contract" aria-hidden="true"></i> Dokumen RKPDes & RPJMDes</a></li>
-            <li><a href="lppd.php"><i class="fa-solid fa-file-invoice" aria-hidden="true"></i> LPPD Akhir Tahun Anggaran</a></li>
+            <li<?= $current_page === 'apbdes.php' ? ' class="active"' : '' ?>><a href="apbdes.php"<?= $current_page === 'apbdes.php' ? ' aria-current="page"' : '' ?>><i class="fa-solid fa-chart-pie" aria-hidden="true"></i> APBDes 2026 Transparan</a></li>
+            <li<?= $current_page === 'rkpdes.php' ? ' class="active"' : '' ?>><a href="rkpdes.php"<?= $current_page === 'rkpdes.php' ? ' aria-current="page"' : '' ?>><i class="fa-solid fa-file-contract" aria-hidden="true"></i> Dokumen RKPDes & RPJMDes</a></li>
+            <li<?= $current_page === 'lppd.php' ? ' class="active"' : '' ?>><a href="lppd.php"<?= $current_page === 'lppd.php' ? ' aria-current="page"' : '' ?>><i class="fa-solid fa-file-invoice" aria-hidden="true"></i> LPPD Akhir Tahun Anggaran</a></li>
           </ul>
         </li>
-        <li>
-          <a href="layanan-surat.php">
+        <li<?= $is_layanan ? ' class="active"' : '' ?>>
+          <a href="layanan-surat.php"<?= $is_layanan ? ' aria-current="page"' : '' ?>>
             <i class="fa-solid fa-file-pen" aria-hidden="true"></i> Layanan Surat Warga
           </a>
         </li>
-        <li>
+        <li<?= $is_potensi ? ' class="active"' : '' ?>>
           <a href="#potensi" aria-haspopup="true">
             Potensi & UMKM <i class="fa-solid fa-chevron-down chevron" aria-hidden="true"></i>
           </a>
           <ul class="nav-dropdown" aria-label="Submenu Potensi Desa">
-            <li><a href="produk-umkm.php"><i class="fa-solid fa-store" aria-hidden="true"></i> Katalog UMKM & Produk Desa</a></li>
-            <li><a href="potensi-tani.php"><i class="fa-solid fa-wheat-awn" aria-hidden="true"></i> Pertanian & Hasil Bumi</a></li>
+            <li<?= $current_page === 'produk-umkm.php' ? ' class="active"' : '' ?>><a href="produk-umkm.php"<?= $current_page === 'produk-umkm.php' ? ' aria-current="page"' : '' ?>><i class="fa-solid fa-store" aria-hidden="true"></i> Katalog UMKM & Produk Desa</a></li>
+            <li<?= $current_page === 'potensi-tani.php' ? ' class="active"' : '' ?>><a href="potensi-tani.php"<?= $current_page === 'potensi-tani.php' ? ' aria-current="page"' : '' ?>><i class="fa-solid fa-wheat-awn" aria-hidden="true"></i> Pertanian & Hasil Bumi</a></li>
           </ul>
         </li>
-        <li>
-          <a href="artikel.php">Warta Desa</a>
+        <li<?= $is_artikel ? ' class="active"' : '' ?>>
+          <a href="artikel.php"<?= $is_artikel ? ' aria-current="page"' : '' ?>>Warta Desa</a>
         </li>
-        <li>
-          <a href="kontak.php">Kontak & Lokasi</a>
+        <li<?= $is_kontak ? ' class="active"' : '' ?>>
+          <a href="kontak.php"<?= $is_kontak ? ' aria-current="page"' : '' ?>>Kontak & Lokasi</a>
         </li>
       </ul>
 
@@ -244,39 +262,38 @@ $theme_url = isset($theme_url) ? rtrim($theme_url, '/') : '../assets';
       </button>
     </div>
     <ul class="mobile-nav-list">
-      <li><a href="index.php"><i class="fa-solid fa-house"></i> Beranda</a></li>
-      <li>
+      <li<?= $is_beranda ? ' class="active"' : '' ?>><a href="index.php"<?= $is_beranda ? ' aria-current="page"' : '' ?>><i class="fa-solid fa-house"></i> Beranda</a></li>
+      <li<?= $is_profil ? ' class="active"' : '' ?>>
         <a href="#" class="mobile-dropdown-toggle">
           <span><i class="fa-solid fa-building-columns"></i> Profil Desa</span>
           <i class="fa-solid fa-chevron-down"></i>
         </a>
         <ul class="mobile-nav-sublist">
-          <li><a href="profil-aparatur.php">Struktur Pamong & Aparatur</a></li>
-          <li><a href="tentang-desa.php">Visi, Misi & Gambaran Umum</a></li>
-          <li><a href="lembaga-desa.php">BPD & Lembaga Kemasyarakatan</a></li>
-          <li><a href="wilayah-dusun.php">Pembagian Wilayah Dusun</a></li>
-          <li><a href="statistik-penduduk.php">Statistik & Demografi Penduduk</a></li>
+          <li<?= $current_page === 'profil-aparatur.php' ? ' class="active"' : '' ?>><a href="profil-aparatur.php">Struktur Pamong & Aparatur</a></li>
+          <li<?= $current_page === 'tentang-desa.php' ? ' class="active"' : '' ?>><a href="tentang-desa.php">Visi, Misi & Gambaran Umum</a></li>
+          <li<?= $current_page === 'lembaga-desa.php' ? ' class="active"' : '' ?>><a href="lembaga-desa.php">BPD & Lembaga Kemasyarakatan</a></li>
+          <li<?= $current_page === 'wilayah-dusun.php' ? ' class="active"' : '' ?>><a href="wilayah-dusun.php">Pembagian Wilayah Dusun</a></li>
+          <li<?= $current_page === 'statistik-penduduk.php' ? ' class="active"' : '' ?>><a href="statistik-penduduk.php">Statistik & Demografi Penduduk</a></li>
         </ul>
       </li>
-      <li>
+      <li<?= $is_transparansi ? ' class="active"' : '' ?>>
         <a href="#" class="mobile-dropdown-toggle">
           <span><i class="fa-solid fa-chart-line"></i> Transparansi APBDes</span>
           <i class="fa-solid fa-chevron-down"></i>
         </a>
         <ul class="mobile-nav-sublist">
-          <li><a href="apbdes.php">Realisasi APBDes 2026</a></li>
-          <li><a href="rkpdes.php">Dokumen RKPDes & RPJMDes</a></li>
-          <li><a href="lppd.php">Laporan Penyelenggaraan (LPPD)</a></li>
+          <li<?= $current_page === 'apbdes.php' ? ' class="active"' : '' ?>><a href="apbdes.php">Realisasi APBDes 2026</a></li>
+          <li<?= $current_page === 'rkpdes.php' ? ' class="active"' : '' ?>><a href="rkpdes.php">Dokumen RKPDes & RPJMDes</a></li>
+          <li<?= $current_page === 'lppd.php' ? ' class="active"' : '' ?>><a href="lppd.php">Laporan Penyelenggaraan (LPPD)</a></li>
         </ul>
       </li>
-      <li><a href="layanan-surat.php"><i class="fa-solid fa-file-pen"></i> Layanan Surat Mandiri</a></li>
-      <li><a href="produk-umkm.php"><i class="fa-solid fa-store"></i> Produk UMKM Warga</a></li>
-      <li><a href="artikel.php"><i class="fa-solid fa-newspaper"></i> Warta & Pengumuman</a></li>
-      <li><a href="kontak.php"><i class="fa-solid fa-headset"></i> Kontak & Pengaduan</a></li>
+      <li<?= $is_layanan ? ' class="active"' : '' ?>><a href="layanan-surat.php"<?= $is_layanan ? ' aria-current="page"' : '' ?>><i class="fa-solid fa-file-pen"></i> Layanan Surat Mandiri</a></li>
+      <li<?= $is_potensi ? ' class="active"' : '' ?>><a href="produk-umkm.php"<?= $is_potensi ? ' aria-current="page"' : '' ?>><i class="fa-solid fa-store"></i> Produk UMKM Warga</a></li>
+      <li<?= $is_artikel ? ' class="active"' : '' ?>><a href="artikel.php"<?= $is_artikel ? ' aria-current="page"' : '' ?>><i class="fa-solid fa-newspaper"></i> Warta & Pengumuman</a></li>
+      <li<?= $is_kontak ? ' class="active"' : '' ?>><a href="kontak.php"<?= $is_kontak ? ' aria-current="page"' : '' ?>><i class="fa-solid fa-headset"></i> Kontak & Pengaduan</a></li>
     </ul>
   </aside>
 
   <!-- Container Pembungkus Konten Utama Situs -->
   <main class="site-main-content">
     <div class="container">
-

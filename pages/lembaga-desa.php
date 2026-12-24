@@ -31,11 +31,6 @@ $lembaga_list = $desa_db['lembaga'] ?? [];
       Badan Permusyawaratan Desa (BPD) dan Lembaga Kemasyarakatan Desa (LKD) sebagai wadah partisipasi warga.
     </p>
   </div>
-  <div>
-    <a href="siteman.php?tab=lembaga" class="btn btn-outline" style="font-size: 0.85rem;" title="Kelola Data Lembaga Desa">
-      <i class="fa-solid fa-pen-to-square"></i> Kelola Lembaga (CRUD Admin)
-    </a>
-  </div>
 </div>
 
 <!-- List Kartu Lembaga Desa -->
