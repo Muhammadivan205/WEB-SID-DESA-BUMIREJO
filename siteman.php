@@ -934,16 +934,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <header class="admin-header">
     <div class="container admin-header-inner">
       <div class="admin-header-brand">
-        <h2>SITEMAN ADMIN OPENSID</h2>
+        <h2>DASHBOARD ADMIN OPENSID</h2>
         <span>Pemerintah Desa Bumirejo, Kec. Mungkid, Kab. Magelang</span>
       </div>
       <div class="admin-header-actions">
         <span class="admin-header-user">
           <i class="fa-solid fa-user-shield"></i> Admin Desa
         </span>
-        <a href="index.php" class="admin-pub-btn">
-          <i class="fa-solid fa-arrow-left"></i> Lihat Web Publik
-        </a>
         <a href="siteman.php?logout=1" class="admin-logout-btn">
           <i class="fa-solid fa-right-from-bracket"></i> Logout
         </a>
