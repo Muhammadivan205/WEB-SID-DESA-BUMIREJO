@@ -17,13 +17,10 @@ if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
 }
 
 // Gerbang login awal sebelum masuk ke web (kecuali verifikasi-surat.php)
-$current_script = basename($_SERVER['SCRIPT_NAME'] ?? 'index.php');
-if ($current_script !== 'login.php' && $current_script !== 'verifikasi-surat.php') {
-    if (empty($_SESSION['siteman_admin']) && empty($_SESSION['portal_role']) && !headers_sent()) {
-        header('Location: login.php?next=' . urlencode($current_script));
-        exit;
-    }
+if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
+    session_start();
 }
+
 
 // Gabungkan fallback array dengan pengaturan terpusat di database
 $desa = array_merge($desa ?? [], $desa_config ?? []);
